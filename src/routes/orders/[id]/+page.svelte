@@ -4,14 +4,23 @@
 	import { page } from '$app/state';
 	import type { PathnameWithSearchOrHash } from '$app/types';
 	import { onMount } from 'svelte';
-	import { getOrder } from '$lib/api/orders';
+	import { ApiError } from '$lib/api/client';
+	import { getOrder, payOrder } from '$lib/api/orders';
 	import type { Order } from '$lib/api/types';
-	import { formatPrice, orderStatusClass } from '$lib/format';
+	import { formatPrice, orderStatusClass, paymentStatusClass } from '$lib/format';
+	import { loadMidtransSnap } from '$lib/payment/midtrans';
 	import { auth } from '$lib/stores/auth.svelte';
+	import { toast } from '$lib/stores/toast.svelte';
 
 	let order = $state<Order | null>(null);
 	let loading = $state(true);
 	let notFound = $state(false);
+	let paying = $state(false);
+
+	async function loadOrder() {
+		const result = await getOrder(page.params.id!, auth.token!);
+		order = result.data;
+	}
 
 	onMount(async () => {
 		if (!auth.isLoggedIn) {
@@ -19,14 +28,37 @@
 			return;
 		}
 		try {
-			const result = await getOrder(page.params.id!, auth.token!);
-			order = result.data;
+			await loadOrder();
 		} catch {
 			notFound = true;
 		} finally {
 			loading = false;
 		}
 	});
+
+	async function payNow() {
+		paying = true;
+		try {
+			const result = await payOrder(page.params.id!, auth.token!);
+			order = result.data;
+
+			if (order.snap_token) {
+				await loadMidtransSnap();
+				// Same rule as checkout: callbacks are UX-only, re-fetch from the
+				// server afterwards instead of trusting what they report.
+				window.snap.pay(order.snap_token, {
+					onSuccess: () => loadOrder(),
+					onPending: () => loadOrder(),
+					onError: () => loadOrder(),
+					onClose: () => loadOrder()
+				});
+			}
+		} catch (err) {
+			toast.show(err instanceof ApiError ? err.message : 'Gagal memulai pembayaran.', 'error');
+		} finally {
+			paying = false;
+		}
+	}
 </script>
 
 <svelte:head>
@@ -56,14 +88,42 @@
 					<h1 class="font-mono text-lg font-bold text-zinc-900">{order.order_number}</h1>
 					<p class="text-xs text-zinc-500">{new Date(order.created_at).toLocaleString('id-ID')}</p>
 				</div>
-				<span
-					class="rounded-full px-3 py-1 text-xs font-medium capitalize {orderStatusClass(
-						order.status
-					)}"
-				>
-					{order.status}
-				</span>
+				<div class="flex flex-col items-end gap-1.5">
+					<span
+						class="rounded-full px-3 py-1 text-xs font-medium capitalize {orderStatusClass(
+							order.status
+						)}"
+					>
+						{order.status}
+					</span>
+					<span
+						class="rounded-full px-3 py-1 text-xs font-medium capitalize {paymentStatusClass(
+							order.payment_status
+						)}"
+					>
+						{order.payment_status}
+					</span>
+				</div>
 			</div>
+
+			{#if order.payment_status !== 'paid'}
+				<div class="mb-4 rounded-lg border border-dashed border-zinc-300 p-4">
+					<p class="mb-3 text-sm text-zinc-600">
+						{order.payment_status === 'failed'
+							? 'Pembayaran sebelumnya gagal. Kamu bisa coba bayar lagi.'
+							: order.payment_status === 'expired'
+								? 'Sesi pembayaran sebelumnya kedaluwarsa. Kamu bisa coba bayar lagi.'
+								: 'Pesanan ini belum dibayar.'}
+					</p>
+					<button
+						onclick={payNow}
+						disabled={paying}
+						class="rounded-lg bg-accent-400 px-4 py-2 text-sm font-semibold text-zinc-900 transition hover:bg-accent-300 active:scale-[0.98] disabled:opacity-50"
+					>
+						{paying ? 'Memproses...' : 'Bayar Sekarang'}
+					</button>
+				</div>
+			{/if}
 
 			<div class="mb-4 border-t border-zinc-100 pt-4">
 				<h2 class="mb-2 text-sm font-semibold text-zinc-700">Item Pesanan</h2>

@@ -26,3 +26,11 @@ export function checkout(
 		fetch: fetchFn
 	});
 }
+
+export function payOrder(id: number | string, token: string, fetchFn?: typeof fetch) {
+	return apiFetch<{ data: Order }>(`/api/orders/${id}/pay`, {
+		method: 'POST',
+		token,
+		fetch: fetchFn
+	});
+}

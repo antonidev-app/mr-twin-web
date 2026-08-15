@@ -5,6 +5,7 @@
 	import { ApiError } from '$lib/api/client';
 	import { checkout } from '$lib/api/orders';
 	import ProductImage from '$lib/components/ProductImage.svelte';
+	import { loadMidtransSnap } from '$lib/payment/midtrans';
 	import { formatPrice } from '$lib/format';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { cart } from '$lib/stores/cart.svelte';
@@ -47,7 +48,31 @@
 				auth.token!
 			);
 			cart.clear();
-			goto(resolve('/orders/[id]', { id: String(order.id) }));
+
+			const orderUrl = resolve('/orders/[id]', { id: String(order.id) });
+
+			// The order already exists at this point regardless of what happens
+			// below — a Snap-loading failure here must not surface as a checkout
+			// error, it should just fall through to the order page, which has its
+			// own "Bayar Sekarang" retry.
+			try {
+				if (order.snap_token) {
+					await loadMidtransSnap();
+					// Every outcome just navigates to the order page — that page
+					// shows the real payment_status from the server, never what
+					// these callbacks report, since only the webhook is trusted.
+					window.snap.pay(order.snap_token, {
+						onSuccess: () => goto(orderUrl),
+						onPending: () => goto(orderUrl),
+						onError: () => goto(orderUrl),
+						onClose: () => goto(orderUrl)
+					});
+				} else {
+					goto(orderUrl);
+				}
+			} catch {
+				goto(orderUrl);
+			}
 		} catch (err) {
 			errorMessage = err instanceof ApiError ? err.message : 'Terjadi kesalahan. Coba lagi.';
 		} finally {
