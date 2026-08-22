@@ -54,6 +54,7 @@ export type Order = {
 	payment_status: string;
 	payment_method: string | null;
 	paid_at: string | null;
+	expires_at: string | null;
 	snap_token: string | null;
 	total_amount: number;
 	shipping_name: string;

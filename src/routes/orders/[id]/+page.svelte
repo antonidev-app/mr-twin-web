@@ -7,7 +7,7 @@
 	import { ApiError } from '$lib/api/client';
 	import { getOrder, payOrder } from '$lib/api/orders';
 	import type { Order } from '$lib/api/types';
-	import { formatPrice, orderStatusClass, paymentStatusClass } from '$lib/format';
+	import { formatCountdown, formatPrice, orderStatusClass, paymentStatusClass } from '$lib/format';
 	import { loadMidtransSnap } from '$lib/payment/midtrans';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
@@ -16,11 +16,42 @@
 	let loading = $state(true);
 	let notFound = $state(false);
 	let paying = $state(false);
+	let remainingSeconds = $state<number | null>(null);
+
+	let isPastDeadline = $derived(remainingSeconds !== null && remainingSeconds <= 0);
 
 	async function loadOrder() {
 		const result = await getOrder(page.params.id!, auth.token!);
 		order = result.data;
 	}
+
+	// Countdown ticks locally off `expires_at`; it's a UX hint, not the
+	// source of truth. Once it hits zero we re-fetch once to pick up
+	// whatever the server has actually decided (`payment_status: expired`
+	// once the deadline guard on POST /pay or the Midtrans webhook lands).
+	$effect(() => {
+		if (!order || order.payment_status === 'paid' || !order.expires_at) {
+			remainingSeconds = null;
+			return;
+		}
+
+		const deadline = new Date(order.expires_at).getTime();
+		let synced = false;
+
+		const tick = () => {
+			const secondsLeft = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
+			remainingSeconds = secondsLeft;
+
+			if (secondsLeft === 0 && !synced) {
+				synced = true;
+				loadOrder().catch(() => {});
+			}
+		};
+
+		tick();
+		const interval = setInterval(tick, 1000);
+		return () => clearInterval(interval);
+	});
 
 	onMount(async () => {
 		if (!auth.isLoggedIn) {
@@ -108,20 +139,34 @@
 
 			{#if order.payment_status !== 'paid'}
 				<div class="mb-4 rounded-lg border border-dashed border-zinc-300 p-4">
-					<p class="mb-3 text-sm text-zinc-600">
-						{order.payment_status === 'failed'
-							? 'Pembayaran sebelumnya gagal. Kamu bisa coba bayar lagi.'
-							: order.payment_status === 'expired'
-								? 'Sesi pembayaran sebelumnya kedaluwarsa. Kamu bisa coba bayar lagi.'
-								: 'Pesanan ini belum dibayar.'}
-					</p>
-					<button
-						onclick={payNow}
-						disabled={paying}
-						class="rounded-lg bg-accent-400 px-4 py-2 text-sm font-semibold text-zinc-900 transition hover:bg-accent-300 active:scale-[0.98] disabled:opacity-50"
-					>
-						{paying ? 'Memproses...' : 'Bayar Sekarang'}
-					</button>
+					{#if isPastDeadline}
+						<p class="text-sm text-zinc-600">
+							Batas waktu pembayaran pesanan ini sudah lewat. Silakan buat pesanan baru.
+						</p>
+					{:else}
+						<p class="mb-3 text-sm text-zinc-600">
+							{order.payment_status === 'failed'
+								? 'Pembayaran sebelumnya gagal. Kamu bisa coba bayar lagi.'
+								: order.payment_status === 'expired'
+									? 'Sesi pembayaran sebelumnya kedaluwarsa. Kamu bisa coba bayar lagi.'
+									: 'Pesanan ini belum dibayar.'}
+						</p>
+						{#if remainingSeconds !== null}
+							<p class="mb-3 text-xs text-zinc-500">
+								Selesaikan pembayaran dalam
+								<span class="font-mono font-semibold text-zinc-700"
+									>{formatCountdown(remainingSeconds)}</span
+								>
+							</p>
+						{/if}
+						<button
+							onclick={payNow}
+							disabled={paying}
+							class="rounded-lg bg-accent-400 px-4 py-2 text-sm font-semibold text-zinc-900 transition hover:bg-accent-300 active:scale-[0.98] disabled:opacity-50"
+						>
+							{paying ? 'Memproses...' : 'Bayar Sekarang'}
+						</button>
+					{/if}
 				</div>
 			{/if}
 

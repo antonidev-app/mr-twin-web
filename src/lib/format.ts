@@ -28,3 +28,13 @@ const PAYMENT_STATUS_STYLES: Record<string, string> = {
 export function paymentStatusClass(status: string): string {
 	return PAYMENT_STATUS_STYLES[status] ?? 'bg-zinc-100 text-zinc-600';
 }
+
+export function formatCountdown(totalSeconds: number): string {
+	const s = Math.max(0, totalSeconds);
+	const hours = Math.floor(s / 3600);
+	const minutes = Math.floor((s % 3600) / 60);
+	const seconds = s % 60;
+	const pad = (n: number) => String(n).padStart(2, '0');
+
+	return hours > 0 ? `${hours}:${pad(minutes)}:${pad(seconds)}` : `${pad(minutes)}:${pad(seconds)}`;
+}
