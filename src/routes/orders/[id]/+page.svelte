@@ -11,6 +11,7 @@
 	import { loadMidtransSnap } from '$lib/payment/midtrans';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
+	import Button from '$lib/components/Button.svelte';
 
 	let order = $state<Order | null>(null);
 	let loading = $state(true);
@@ -96,25 +97,25 @@
 	<title>Detail Pesanan — Mr. Twin</title>
 </svelte:head>
 
-<div class="mx-auto max-w-7xl px-4 py-6">
+<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
 	<a
 		href={resolve('/orders')}
-		class="mb-4 inline-flex items-center gap-1 text-sm text-zinc-500 transition hover:text-accent-700"
+		class="mb-5 inline-flex items-center gap-1 text-sm text-zinc-500 transition hover:text-accent-700"
 	>
 		&larr; Pesanan Saya
 	</a>
 
 	{#if loading}
-		<div class="h-56 animate-pulse rounded-lg bg-zinc-100"></div>
+		<div class="h-56 animate-pulse rounded-xl bg-zinc-100"></div>
 	{:else if notFound || !order}
 		<div
-			class="rounded-lg border border-dashed border-zinc-300 bg-white py-16 text-center text-zinc-500"
+			class="rounded-xl border border-dashed border-zinc-300 bg-white py-20 text-center text-zinc-500"
 		>
 			Pesanan tidak ditemukan.
 		</div>
 	{:else}
-		<div class="rounded-lg bg-white p-6">
-			<div class="mb-4 flex items-start justify-between">
+		<div class="rounded-xl border border-zinc-100 bg-white p-6 shadow-resting sm:p-7">
+			<div class="mb-5 flex items-start justify-between">
 				<div>
 					<h1 class="font-mono text-lg font-bold text-zinc-900">{order.order_number}</h1>
 					<p class="text-xs text-zinc-500">{new Date(order.created_at).toLocaleString('id-ID')}</p>
@@ -138,7 +139,7 @@
 			</div>
 
 			{#if order.payment_status !== 'paid'}
-				<div class="mb-4 rounded-lg border border-dashed border-zinc-300 p-4">
+				<div class="mb-5 rounded-xl border border-dashed border-zinc-300 p-5">
 					{#if isPastDeadline}
 						<p class="text-sm text-zinc-600">
 							Batas waktu pembayaran pesanan ini sudah lewat. Silakan buat pesanan baru.
@@ -154,23 +155,19 @@
 						{#if remainingSeconds !== null}
 							<p class="mb-3 text-xs text-zinc-500">
 								Selesaikan pembayaran dalam
-								<span class="font-mono font-semibold text-zinc-700"
+								<span class="font-mono text-sm font-semibold text-zinc-700"
 									>{formatCountdown(remainingSeconds)}</span
 								>
 							</p>
 						{/if}
-						<button
-							onclick={payNow}
-							disabled={paying}
-							class="rounded-lg bg-accent-400 px-4 py-2 text-sm font-semibold text-zinc-900 transition hover:bg-accent-300 active:scale-[0.98] disabled:opacity-50"
-						>
+						<Button onclick={payNow} disabled={paying}>
 							{paying ? 'Memproses...' : 'Bayar Sekarang'}
-						</button>
+						</Button>
 					{/if}
 				</div>
 			{/if}
 
-			<div class="mb-4 border-t border-zinc-100 pt-4">
+			<div class="mb-5 border-t border-zinc-100 pt-5">
 				<h2 class="mb-2 text-sm font-semibold text-zinc-700">Item Pesanan</h2>
 				{#each order.items as item (item.sku)}
 					<div class="flex justify-between py-1 text-sm text-zinc-600">
@@ -186,7 +183,7 @@
 				</div>
 			</div>
 
-			<div class="border-t border-zinc-100 pt-4">
+			<div class="border-t border-zinc-100 pt-5">
 				<h2 class="mb-2 text-sm font-semibold text-zinc-700">Pengiriman</h2>
 				<p class="text-sm text-zinc-600">{order.shipping_name}</p>
 				<p class="text-sm text-zinc-600">{order.shipping_phone}</p>

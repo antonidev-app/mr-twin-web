@@ -5,6 +5,8 @@
 	import { navigating } from '$app/state';
 	import type { PathnameWithSearchOrHash } from '$app/types';
 	import ToastStack from '$lib/components/ToastStack.svelte';
+	import Logo from '$lib/components/Logo.svelte';
+	import Button from '$lib/components/Button.svelte';
 	import favicon from '$lib/assets/favicon.svg';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { cart } from '$lib/stores/cart.svelte';
@@ -43,15 +45,17 @@
 {/if}
 
 <div class="flex min-h-screen flex-col bg-zinc-50">
-	<header class="sticky top-0 z-40 border-b border-zinc-200 bg-white/90 backdrop-blur">
-		<div class="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3">
-			<a href={resolve('/')} class="flex shrink-0 items-center gap-2">
-				<span
-					class="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 text-xs font-bold tracking-tight text-white"
-				>
-					MT
-				</span>
-				<span class="text-lg font-semibold tracking-tight text-zinc-900">Mr. Twin</span>
+	<div class="hidden bg-zinc-900 sm:block">
+		<div class="mx-auto max-w-7xl px-4 py-1.5 text-xs text-zinc-300 sm:px-6">
+			Belanja IT tepercaya · Checkout aman & cepat
+		</div>
+	</div>
+
+	<header class="sticky top-0 z-40 bg-accent-600 shadow-resting">
+		<div class="mx-auto flex max-w-7xl flex-wrap items-center gap-4 px-4 py-3.5 sm:px-6">
+			<a href={resolve('/')} class="flex shrink-0 items-center gap-2.5">
+				<Logo class="h-9 w-9" />
+				<span class="text-lg font-semibold tracking-tight text-white">Mr. Twin</span>
 			</a>
 
 			<form onsubmit={handleSearch} class="order-last w-full sm:order-0 sm:w-auto sm:flex-1">
@@ -73,7 +77,7 @@
 						type="search"
 						placeholder="Cari produk..."
 						bind:value={searchQuery}
-						class="w-full rounded-lg border border-zinc-200 bg-zinc-50 py-2 pr-4 pl-9 text-sm transition focus:border-accent-500 focus:bg-white focus:ring-2 focus:ring-accent-400/40 focus:outline-none"
+						class="w-full rounded-xl border border-transparent bg-white py-2.5 pr-4 pl-9 text-sm shadow-resting transition focus:ring-4 focus:ring-accent-900/15 focus:outline-none"
 					/>
 				</div>
 			</form>
@@ -82,7 +86,7 @@
 				<a
 					href={resolve('/cart')}
 					aria-label="Keranjang"
-					class="relative flex items-center gap-1.5 rounded-lg px-3 py-2 font-medium text-zinc-700 transition hover:bg-zinc-100 active:scale-[0.98]"
+					class="relative flex items-center gap-1.5 rounded-xl px-3 py-2 font-medium text-white transition hover:bg-white/10 active:scale-[0.98]"
 				>
 					<svg
 						viewBox="0 0 24 24"
@@ -100,7 +104,7 @@
 					<span class="hidden md:inline">Keranjang</span>
 					{#if cart.itemCount > 0}
 						<span
-							class="absolute -top-1 -right-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-accent-500 px-1 text-[10px] font-semibold text-zinc-900"
+							class="absolute -top-1 -right-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-white px-1 text-[10px] font-semibold text-accent-700"
 						>
 							{cart.itemCount}
 						</span>
@@ -109,29 +113,29 @@
 				{#if auth.isLoggedIn}
 					<a
 						href={resolve('/orders')}
-						class="rounded-lg px-3 py-2 font-medium text-zinc-700 transition hover:bg-zinc-100 active:scale-[0.98]"
+						class="rounded-xl px-3 py-2 font-medium text-white transition hover:bg-white/10 active:scale-[0.98]"
 					>
 						Pesanan
 					</a>
 					<button
 						onclick={handleLogout}
-						class="rounded-lg px-3 py-2 font-medium text-zinc-700 transition hover:bg-zinc-100 active:scale-[0.98]"
+						class="rounded-xl px-3 py-2 font-medium text-white transition hover:bg-white/10 active:scale-[0.98]"
 					>
 						Logout
 					</button>
 				{:else}
 					<a
 						href={resolve('/login')}
-						class="rounded-lg px-3 py-2 font-medium text-zinc-700 transition hover:bg-zinc-100 active:scale-[0.98]"
+						class="rounded-xl px-3 py-2 font-medium text-white transition hover:bg-white/10 active:scale-[0.98]"
 					>
 						Login
 					</a>
-					<a
+					<Button
 						href={resolve('/register')}
-						class="rounded-lg bg-accent-400 px-3 py-2 font-semibold text-zinc-900 transition hover:bg-accent-300 active:scale-[0.98]"
+						class="bg-white! px-4! py-2! text-sm text-accent-700! hover:bg-accent-50!"
 					>
 						Daftar
-					</a>
+					</Button>
 				{/if}
 			</nav>
 		</div>
@@ -142,7 +146,7 @@
 	</main>
 
 	<footer class="border-t border-zinc-200 bg-white">
-		<div class="mx-auto max-w-7xl px-4 py-6 text-xs text-zinc-500">
+		<div class="mx-auto max-w-7xl px-4 py-8 text-xs text-zinc-500 sm:px-6">
 			Mr. Twin — proyek portofolio, katalog disinkron dari data toko IT sungguhan (read-only). Lihat
 			kode di
 			<a

@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { slide } from 'svelte/transition';
 	import ProductImage from '$lib/components/ProductImage.svelte';
+	import Button from '$lib/components/Button.svelte';
 	import { formatPrice } from '$lib/format';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { cart } from '$lib/stores/cart.svelte';
@@ -20,12 +21,14 @@
 	<title>Keranjang — Mr. Twin</title>
 </svelte:head>
 
-<div class="mx-auto max-w-7xl px-4 py-6">
-	<h1 class="mb-6 text-2xl font-semibold tracking-tight text-zinc-900">Keranjang Belanja</h1>
+<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+	<h1 class="mb-7 text-3xl font-medium tracking-tight text-zinc-900">
+		Keranjang Belanja
+	</h1>
 
 	{#if cart.items.length === 0}
 		<div
-			class="flex flex-col items-center gap-3 rounded-lg border border-dashed border-zinc-300 bg-white py-16 text-center"
+			class="flex flex-col items-center gap-3 rounded-xl border border-dashed border-zinc-300 bg-white py-20 text-center"
 		>
 			<svg
 				viewBox="0 0 24 24"
@@ -41,12 +44,7 @@
 				/>
 			</svg>
 			<p class="font-medium text-zinc-600">Keranjang kamu masih kosong</p>
-			<a
-				href={resolve('/')}
-				class="rounded-lg bg-accent-400 px-4 py-2 text-sm font-semibold text-zinc-900 transition hover:bg-accent-300 active:scale-[0.98]"
-			>
-				Lihat Katalog
-			</a>
+			<Button href={resolve('/')} class="mt-1">Lihat Katalog</Button>
 		</div>
 	{:else}
 		<div class="flex flex-col gap-6 md:flex-row">
@@ -54,10 +52,10 @@
 				{#each cart.items as item (item.productId)}
 					<div
 						transition:slide|local={{ duration: 200 }}
-						class="flex flex-wrap items-center gap-3 rounded-lg bg-white p-3 sm:flex-nowrap sm:gap-4"
+						class="flex flex-wrap items-center gap-3 rounded-xl border border-zinc-100 bg-white p-4 shadow-resting sm:flex-nowrap sm:gap-4"
 					>
 						<div class="flex min-w-50 flex-1 items-center gap-3">
-							<div class="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-zinc-100">
+							<div class="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-zinc-100">
 								<ProductImage src={item.image} alt={item.name} class="h-full w-full object-cover" />
 							</div>
 							<div class="min-w-0 flex-1">
@@ -74,7 +72,7 @@
 						</div>
 
 						<div class="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-normal">
-							<div class="flex items-center rounded-lg border border-zinc-200">
+							<div class="flex items-center rounded-xl border border-zinc-200">
 								<button
 									type="button"
 									onclick={() => cart.updateQuantity(item.productId, item.quantity - 1)}
@@ -100,7 +98,7 @@
 							</p>
 							<button
 								onclick={() => cart.remove(item.productId)}
-								class="shrink-0 rounded-lg p-1.5 text-zinc-400 transition hover:bg-red-50 hover:text-red-500 active:scale-[0.98]"
+								class="shrink-0 rounded-xl p-1.5 text-zinc-400 transition hover:bg-red-50 hover:text-red-500 active:scale-[0.98]"
 								aria-label="Hapus dari keranjang"
 							>
 								<svg
@@ -122,7 +120,7 @@
 				{/each}
 			</div>
 
-			<div class="h-fit rounded-lg bg-white p-5 md:w-72">
+			<div class="h-fit rounded-xl border border-zinc-100 bg-white p-6 shadow-resting md:w-72">
 				<h2 class="mb-4 text-sm font-semibold text-zinc-700">Ringkasan Belanja</h2>
 				<div class="flex justify-between border-b border-zinc-100 pb-3 text-sm text-zinc-500">
 					<span>Subtotal ({cart.itemCount} barang)</span>
@@ -132,12 +130,7 @@
 					<span>Total</span>
 					<span class="font-mono tabular-nums">{formatPrice(cart.total)}</span>
 				</div>
-				<button
-					onclick={proceedToCheckout}
-					class="mt-2 w-full rounded-lg bg-accent-400 px-4 py-2.5 text-sm font-semibold text-zinc-900 transition hover:bg-accent-300 active:scale-[0.98]"
-				>
-					Checkout
-				</button>
+				<Button onclick={proceedToCheckout} class="mt-2 w-full">Checkout</Button>
 			</div>
 		</div>
 	{/if}
