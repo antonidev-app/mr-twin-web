@@ -3,8 +3,8 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import ProductCard from '$lib/components/ProductCard.svelte';
+	import PromoBannerCarousel from '$lib/components/PromoBannerCarousel.svelte';
 	import Button from '$lib/components/Button.svelte';
-	import CategoryIcon from '$lib/components/CategoryIcon.svelte';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import type { PageProps } from './$types';
 
@@ -37,11 +37,6 @@
 		if (minPrice) params.set('min_price', String(minPrice));
 		if (maxPrice) params.set('max_price', String(maxPrice));
 		goto(resolve(`/?${params.toString()}`));
-	}
-
-	function selectCategory(category: string) {
-		displayCategory = category === displayCategory ? '' : category;
-		applyFilters();
 	}
 
 	function clearFilters() {
@@ -79,32 +74,11 @@
 	</div>
 </div>
 
-<div class="border-b border-zinc-200 bg-white">
-	<div class="mx-auto max-w-7xl px-4 sm:px-6">
-		<div class="flex gap-6 overflow-x-auto py-4">
-			{#each data.categories as category (category)}
-				<button
-					type="button"
-					onclick={() => selectCategory(category)}
-					class="flex shrink-0 flex-col items-center gap-1.5 text-xs font-medium transition {displayCategory ===
-					category
-						? 'text-accent-700'
-						: 'text-zinc-600 hover:text-accent-700'}"
-				>
-					<span
-						class="flex h-12 w-12 items-center justify-center rounded-full border-2 transition {displayCategory ===
-						category
-							? 'border-accent-600 bg-accent-50'
-							: 'border-zinc-200 bg-zinc-50'}"
-					>
-						<CategoryIcon {category} class="h-5.5 w-5.5" />
-					</span>
-					<span class="max-w-20 truncate">{category}</span>
-				</button>
-			{/each}
-		</div>
+{#if data.banners.length > 0}
+	<div class="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
+		<PromoBannerCarousel banners={data.banners} />
 	</div>
-</div>
+{/if}
 
 <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
 	<div class="flex flex-col gap-8 lg:flex-row">
@@ -211,7 +185,7 @@
 				</div>
 			{:else}
 				<div
-					class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6"
+					class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
 				>
 					{#each data.products.data as product, i (product.id)}
 						<div

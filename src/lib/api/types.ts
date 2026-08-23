@@ -10,6 +10,13 @@ export type Product = {
 	brand: string | null;
 };
 
+export type Banner = {
+	id: number;
+	title: string;
+	image: string | null;
+	link_url: string | null;
+};
+
 export type PaginationLinks = {
 	first: string | null;
 	last: string | null;

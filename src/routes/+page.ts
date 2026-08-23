@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { listCategories, listProducts } from '$lib/api/catalog';
+import { listBanners, listCategories, listProducts } from '$lib/api/catalog';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = async ({ url, fetch }) => {
@@ -13,12 +13,13 @@ export const load: PageLoad = async ({ url, fetch }) => {
 	};
 
 	try {
-		const [products, categories] = await Promise.all([
+		const [products, categories, banners] = await Promise.all([
 			listProducts(filters, fetch),
-			listCategories(fetch)
+			listCategories(fetch),
+			listBanners(fetch)
 		]);
 
-		return { products, categories: categories.data, filters };
+		return { products, categories: categories.data, banners: banners.data, filters };
 	} catch {
 		error(503, 'Tidak bisa memuat katalog saat ini. Coba lagi sebentar.');
 	}
