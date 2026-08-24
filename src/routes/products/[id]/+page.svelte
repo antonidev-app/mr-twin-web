@@ -7,6 +7,7 @@
 	import ProductImage from '$lib/components/ProductImage.svelte';
 	import Button from '$lib/components/Button.svelte';
 	import { formatPrice } from '$lib/format';
+	import { auth } from '$lib/stores/auth.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { cart } from '$lib/stores/cart.svelte';
 	import type { PageProps } from './$types';
@@ -27,7 +28,7 @@
 		const productId = data.product.id;
 		relatedLoading = true;
 
-		getRelatedProducts(productId)
+		getRelatedProducts(productId, undefined, auth.token)
 			.then((result) => {
 				related = result.data;
 			})

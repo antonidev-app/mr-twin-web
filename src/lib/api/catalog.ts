@@ -10,19 +10,31 @@ export type ProductFilters = {
 	page?: string | number;
 };
 
-export function listProducts(filters: ProductFilters = {}, fetchFn?: typeof fetch) {
+export function listProducts(
+	filters: ProductFilters = {},
+	fetchFn?: typeof fetch,
+	token?: string | null
+) {
 	return apiFetch<Paginated<Product>>('/api/catalog/products', {
 		params: filters,
+		token,
 		fetch: fetchFn
 	});
 }
 
-export function getProduct(id: number | string, fetchFn?: typeof fetch) {
-	return apiFetch<{ data: Product }>(`/api/catalog/products/${id}`, { fetch: fetchFn });
+export function getProduct(id: number | string, fetchFn?: typeof fetch, token?: string | null) {
+	return apiFetch<{ data: Product }>(`/api/catalog/products/${id}`, { token, fetch: fetchFn });
 }
 
-export function getRelatedProducts(id: number | string, fetchFn?: typeof fetch) {
-	return apiFetch<{ data: Product[] }>(`/api/catalog/products/${id}/related`, { fetch: fetchFn });
+export function getRelatedProducts(
+	id: number | string,
+	fetchFn?: typeof fetch,
+	token?: string | null
+) {
+	return apiFetch<{ data: Product[] }>(`/api/catalog/products/${id}/related`, {
+		token,
+		fetch: fetchFn
+	});
 }
 
 export function listCategories(fetchFn?: typeof fetch) {

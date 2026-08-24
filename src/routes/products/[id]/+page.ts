@@ -1,11 +1,12 @@
 import { error } from '@sveltejs/kit';
 import { ApiError } from '$lib/api/client';
 import { getProduct } from '$lib/api/catalog';
+import { auth } from '$lib/stores/auth.svelte';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = async ({ params, fetch }) => {
 	try {
-		const { data: product } = await getProduct(params.id, fetch);
+		const { data: product } = await getProduct(params.id, fetch, auth.token);
 		return { product };
 	} catch (err) {
 		if (err instanceof ApiError && err.status === 404) {

@@ -1,5 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { listBanners, listCategories, listProducts } from '$lib/api/catalog';
+import { auth } from '$lib/stores/auth.svelte';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = async ({ url, fetch }) => {
@@ -14,7 +15,7 @@ export const load: PageLoad = async ({ url, fetch }) => {
 
 	try {
 		const [products, categories, banners] = await Promise.all([
-			listProducts(filters, fetch),
+			listProducts(filters, fetch, auth.token),
 			listCategories(fetch),
 			listBanners(fetch)
 		]);
