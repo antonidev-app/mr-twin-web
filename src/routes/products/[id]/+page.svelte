@@ -60,8 +60,11 @@
 	<title>{data.product.name} — Mr. Twin</title>
 </svelte:head>
 
-<div class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-	<nav class="mb-6 flex items-center gap-1.5 text-sm text-zinc-500">
+<div class="px-3 pt-2 pb-4 sm:px-5">
+	<nav
+		aria-label="Breadcrumb"
+		class="mb-4 inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm text-zinc-500 shadow-resting"
+	>
 		<a href={resolve('/')} class="transition hover:text-accent-700">Katalog</a>
 		{#if data.product.display_category}
 			<span>/</span>
@@ -76,18 +79,16 @@
 		{/if}
 	</nav>
 
-	<div class="grid grid-cols-1 gap-10 md:grid-cols-2">
-		<div
-			class="aspect-square overflow-hidden rounded-xl border border-zinc-100 bg-zinc-50 shadow-resting"
-		>
+	<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+		<div class="aspect-square overflow-hidden rounded-3xl bg-white shadow-resting">
 			<ProductImage
 				src={data.product.images[0]}
 				alt={data.product.name}
-				class="h-full w-full object-cover"
+				class="h-full w-full object-contain p-8 mix-blend-multiply"
 			/>
 		</div>
 
-		<div>
+		<div class="surface p-6 sm:p-8">
 			<div class="mb-3 flex items-center gap-2 text-xs text-zinc-500">
 				{#if data.product.brand}
 					<span>{data.product.brand}</span>
@@ -98,16 +99,16 @@
 			<h1 class="mb-4 text-3xl font-medium tracking-tight text-zinc-900">
 				{data.product.name}
 			</h1>
-			<p class="mb-5 font-mono text-3xl font-semibold text-zinc-900 tabular-nums">
+			<p class="mb-5 font-mono text-3xl font-semibold text-accent-700 tabular-nums">
 				{formatPrice(data.product.price)}
 			</p>
 
 			<div class="mb-6">
 				{#if data.product.stock > 0}
 					<span
-						class="inline-flex items-center gap-1.5 rounded-full bg-green-100 px-3 py-1 text-sm font-medium text-green-700"
+						class="inline-flex items-center gap-1.5 rounded-full bg-accent-100 px-3 py-1 text-sm font-medium text-accent-700"
 					>
-						<span class="h-1.5 w-1.5 rounded-full bg-green-500"></span>
+						<span class="h-1.5 w-1.5 rounded-full bg-accent-500"></span>
 						Stok tersedia · {data.product.stock}
 					</span>
 				{:else}
@@ -128,11 +129,11 @@
 
 			{#if data.product.stock > 0}
 				<div class="flex items-center gap-3">
-					<div class="flex items-center rounded-xl border border-zinc-200">
+					<div class="flex items-center rounded-full bg-zinc-100">
 						<button
 							type="button"
 							onclick={() => (quantity = Math.max(1, quantity - 1))}
-							class="px-3 py-2.5 text-zinc-500 transition hover:bg-zinc-50 active:scale-[0.98]"
+							class="rounded-l-full px-4 py-2.5 text-zinc-500 transition hover:bg-zinc-200/70 active:scale-[0.98]"
 							aria-label="Kurangi jumlah"
 						>
 							−
@@ -142,12 +143,12 @@
 							min="1"
 							max={data.product.stock}
 							bind:value={quantity}
-							class="w-14 [appearance:textfield] border-x border-zinc-200 py-2.5 text-center text-sm [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+							class="w-14 [appearance:textfield] bg-transparent py-2.5 text-center text-sm font-medium [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
 						/>
 						<button
 							type="button"
 							onclick={() => (quantity = Math.min(data.product.stock, quantity + 1))}
-							class="px-3 py-2.5 text-zinc-500 transition hover:bg-zinc-50 active:scale-[0.98]"
+							class="rounded-r-full px-4 py-2.5 text-zinc-500 transition hover:bg-zinc-200/70 active:scale-[0.98]"
 							aria-label="Tambah jumlah"
 						>
 							+
@@ -163,7 +164,7 @@
 			{:else}
 				<button
 					disabled
-					class="w-full cursor-not-allowed rounded-xl bg-zinc-100 px-4 py-2.5 text-sm font-medium text-zinc-400"
+					class="w-full cursor-not-allowed rounded-full bg-zinc-100 px-4 py-2.5 text-sm font-medium text-zinc-400"
 				>
 					Stok Habis
 				</button>
@@ -172,14 +173,12 @@
 	</div>
 
 	{#if relatedLoading || related.length > 0}
-		<div class="mt-16 border-t border-zinc-200 pt-10">
-			<h2 class="mb-5 text-xl font-medium tracking-tight text-zinc-900">
-				Produk Terkait
-			</h2>
-			<div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+		<div class="mt-10">
+			<h2 class="mb-4 text-xl font-medium tracking-tight text-zinc-900">Produk Terkait</h2>
+			<div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
 				{#if relatedLoading}
 					{#each Array(4) as _, i (i)}
-						<div class="aspect-square animate-pulse rounded-xl bg-zinc-100"></div>
+						<div class="aspect-square animate-pulse rounded-3xl bg-white"></div>
 					{/each}
 				{:else}
 					{#each related as product (product.id)}

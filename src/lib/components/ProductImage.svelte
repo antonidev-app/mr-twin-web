@@ -11,7 +11,7 @@
 {#if src && !failed}
 	<img {src} {alt} loading="lazy" class={className} onerror={() => (failed = true)} />
 {:else}
-	<div class={`flex items-center justify-center bg-zinc-100 ${className}`}>
+	<div class={`flex items-center justify-center bg-zinc-100 ${className} p-0! mix-blend-normal!`}>
 		<svg
 			xmlns="http://www.w3.org/2000/svg"
 			viewBox="0 0 24 24"

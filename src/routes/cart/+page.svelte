@@ -21,15 +21,11 @@
 	<title>Keranjang — Mr. Twin</title>
 </svelte:head>
 
-<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-	<h1 class="mb-7 text-3xl font-medium tracking-tight text-zinc-900">
-		Keranjang Belanja
-	</h1>
+<div class="px-3 pt-2 pb-4 sm:px-5">
+	<h1 class="mb-5 text-3xl font-medium tracking-tight text-zinc-900">Keranjang Belanja</h1>
 
 	{#if cart.items.length === 0}
-		<div
-			class="flex flex-col items-center gap-3 rounded-xl border border-dashed border-zinc-300 bg-white py-20 text-center"
-		>
+		<div class="surface flex flex-col items-center gap-3 py-20 text-center">
 			<svg
 				viewBox="0 0 24 24"
 				fill="none"
@@ -47,16 +43,20 @@
 			<Button href={resolve('/')} class="mt-1">Lihat Katalog</Button>
 		</div>
 	{:else}
-		<div class="flex flex-col gap-6 md:flex-row">
+		<div class="flex flex-col gap-4 md:flex-row md:items-start">
 			<div class="flex-1 space-y-3">
 				{#each cart.items as item (item.productId)}
 					<div
 						transition:slide|local={{ duration: 200 }}
-						class="flex flex-wrap items-center gap-3 rounded-xl border border-zinc-100 bg-white p-4 shadow-resting sm:flex-nowrap sm:gap-4"
+						class="surface flex flex-wrap items-center gap-3 p-4 sm:flex-nowrap sm:gap-4"
 					>
 						<div class="flex min-w-50 flex-1 items-center gap-3">
-							<div class="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-zinc-100">
-								<ProductImage src={item.image} alt={item.name} class="h-full w-full object-cover" />
+							<div class="h-16 w-16 shrink-0 overflow-hidden rounded-2xl bg-zinc-100">
+								<ProductImage
+									src={item.image}
+									alt={item.name}
+									class="h-full w-full object-contain p-1.5 mix-blend-multiply"
+								/>
 							</div>
 							<div class="min-w-0 flex-1">
 								<a
@@ -72,11 +72,11 @@
 						</div>
 
 						<div class="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-normal">
-							<div class="flex items-center rounded-xl border border-zinc-200">
+							<div class="flex items-center rounded-full bg-zinc-100">
 								<button
 									type="button"
 									onclick={() => cart.updateQuantity(item.productId, item.quantity - 1)}
-									class="px-2.5 py-1.5 text-zinc-500 transition hover:bg-zinc-50 active:scale-[0.98]"
+									class="rounded-l-full px-3 py-1.5 text-zinc-500 transition hover:bg-zinc-200/70 active:scale-[0.98]"
 									aria-label="Kurangi jumlah"
 								>
 									−
@@ -85,7 +85,7 @@
 								<button
 									type="button"
 									onclick={() => cart.updateQuantity(item.productId, item.quantity + 1)}
-									class="px-2.5 py-1.5 text-zinc-500 transition hover:bg-zinc-50 active:scale-[0.98]"
+									class="rounded-r-full px-3 py-1.5 text-zinc-500 transition hover:bg-zinc-200/70 active:scale-[0.98]"
 									aria-label="Tambah jumlah"
 								>
 									+
@@ -98,7 +98,7 @@
 							</p>
 							<button
 								onclick={() => cart.remove(item.productId)}
-								class="shrink-0 rounded-xl p-1.5 text-zinc-400 transition hover:bg-red-50 hover:text-red-500 active:scale-[0.98]"
+								class="shrink-0 rounded-full p-2 text-zinc-400 transition hover:bg-red-50 hover:text-red-500 active:scale-[0.98]"
 								aria-label="Hapus dari keranjang"
 							>
 								<svg
@@ -120,7 +120,7 @@
 				{/each}
 			</div>
 
-			<div class="h-fit rounded-xl border border-zinc-100 bg-white p-6 shadow-resting md:w-72">
+			<div class="surface h-fit p-6 md:sticky md:top-24 md:w-80">
 				<h2 class="mb-4 text-sm font-semibold text-zinc-700">Ringkasan Belanja</h2>
 				<div class="flex justify-between border-b border-zinc-100 pb-3 text-sm text-zinc-500">
 					<span>Subtotal ({cart.itemCount} barang)</span>
@@ -128,7 +128,7 @@
 				</div>
 				<div class="flex justify-between py-3 text-base font-semibold text-zinc-900">
 					<span>Total</span>
-					<span class="font-mono tabular-nums">{formatPrice(cart.total)}</span>
+					<span class="font-mono text-accent-700 tabular-nums">{formatPrice(cart.total)}</span>
 				</div>
 				<Button onclick={proceedToCheckout} class="mt-2 w-full">Checkout</Button>
 			</div>

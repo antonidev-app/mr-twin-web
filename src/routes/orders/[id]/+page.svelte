@@ -97,24 +97,20 @@
 	<title>Detail Pesanan — Mr. Twin</title>
 </svelte:head>
 
-<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+<div class="px-3 pt-2 pb-4 sm:px-5">
 	<a
 		href={resolve('/orders')}
-		class="mb-5 inline-flex items-center gap-1 text-sm text-zinc-500 transition hover:text-accent-700"
+		class="mb-4 inline-flex items-center gap-1 rounded-full bg-white px-4 py-2 text-sm text-zinc-500 shadow-resting transition hover:text-accent-700"
 	>
 		&larr; Pesanan Saya
 	</a>
 
 	{#if loading}
-		<div class="h-56 animate-pulse rounded-xl bg-zinc-100"></div>
+		<div class="h-56 animate-pulse rounded-3xl bg-white"></div>
 	{:else if notFound || !order}
-		<div
-			class="rounded-xl border border-dashed border-zinc-300 bg-white py-20 text-center text-zinc-500"
-		>
-			Pesanan tidak ditemukan.
-		</div>
+		<div class="surface py-20 text-center text-zinc-500">Pesanan tidak ditemukan.</div>
 	{:else}
-		<div class="rounded-xl border border-zinc-100 bg-white p-6 shadow-resting sm:p-7">
+		<div class="surface p-6 sm:p-8">
 			<div class="mb-5 flex items-start justify-between">
 				<div>
 					<h1 class="font-mono text-lg font-bold text-zinc-900">{order.order_number}</h1>
@@ -139,7 +135,7 @@
 			</div>
 
 			{#if order.payment_status !== 'paid'}
-				<div class="mb-5 rounded-xl border border-dashed border-zinc-300 p-5">
+				<div class="mb-5 rounded-2xl bg-warning-50 p-5">
 					{#if isPastDeadline}
 						<p class="text-sm text-zinc-600">
 							Batas waktu pembayaran pesanan ini sudah lewat. Silakan buat pesanan baru.
@@ -179,7 +175,9 @@
 					class="mt-2 flex justify-between border-t border-zinc-100 pt-2 text-sm font-semibold text-zinc-900"
 				>
 					<span>Total</span>
-					<span class="font-mono tabular-nums">{formatPrice(order.total_amount)}</span>
+					<span class="font-mono text-accent-700 tabular-nums"
+						>{formatPrice(order.total_amount)}</span
+					>
 				</div>
 			</div>
 

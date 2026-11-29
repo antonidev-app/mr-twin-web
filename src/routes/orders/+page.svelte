@@ -26,19 +26,17 @@
 	<title>Pesanan Saya — Mr. Twin</title>
 </svelte:head>
 
-<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-	<h1 class="mb-7 text-3xl font-medium tracking-tight text-zinc-900">Pesanan Saya</h1>
+<div class="px-3 pt-2 pb-4 sm:px-5">
+	<h1 class="mb-5 text-3xl font-medium tracking-tight text-zinc-900">Pesanan Saya</h1>
 
 	{#if loading}
 		<div class="space-y-3">
 			{#each Array(3) as _, i (i)}
-				<div class="h-20 animate-pulse rounded-xl bg-zinc-100"></div>
+				<div class="h-20 animate-pulse rounded-3xl bg-white"></div>
 			{/each}
 		</div>
 	{:else if orders.length === 0}
-		<div
-			class="flex flex-col items-center gap-3 rounded-xl border border-dashed border-zinc-300 bg-white py-20 text-center"
-		>
+		<div class="surface flex flex-col items-center gap-3 py-20 text-center">
 			<p class="font-medium text-zinc-600">Belum ada pesanan</p>
 			<Button href={resolve('/')} class="mt-1">Belanja Sekarang</Button>
 		</div>
@@ -47,7 +45,7 @@
 			{#each orders as order (order.id)}
 				<a
 					href={resolve('/orders/[id]', { id: String(order.id) })}
-					class="flex items-center justify-between rounded-xl border border-zinc-100 bg-white p-5 shadow-resting transition hover:-translate-y-0.5 hover:shadow-lifted"
+					class="surface flex items-center justify-between p-5 transition hover:-translate-y-0.5 hover:shadow-lifted"
 				>
 					<div>
 						<p class="font-mono text-sm font-medium text-zinc-900">{order.order_number}</p>

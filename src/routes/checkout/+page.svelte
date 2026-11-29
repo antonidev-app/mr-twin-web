@@ -86,16 +86,16 @@
 	<title>Checkout — Mr. Twin</title>
 </svelte:head>
 
-<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-	<h1 class="mb-7 text-3xl font-medium tracking-tight text-zinc-900">Checkout</h1>
+<div class="px-3 pt-2 pb-4 sm:px-5">
+	<h1 class="mb-5 text-3xl font-medium tracking-tight text-zinc-900">Checkout</h1>
 
-	<div class="flex flex-col gap-6 md:flex-row">
+	<div class="flex flex-col gap-4 md:flex-row md:items-start">
 		<form id="checkout-form" onsubmit={submit} class="order-2 flex-1 space-y-4 md:order-1">
-			<div class="rounded-xl border border-zinc-100 bg-white p-6 shadow-resting">
-				<h2 class="mb-4 text-sm font-semibold text-zinc-700">Informasi Pengiriman</h2>
+			<div class="surface p-6">
+				<h2 class="mb-4 text-sm font-semibold text-zinc-900">Informasi Pengiriman</h2>
 
 				{#if errorMessage}
-					<div class="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+					<div class="mb-4 rounded-2xl border border-red-200 bg-red-50 p-3 text-sm text-red-600">
 						{errorMessage}
 					</div>
 				{/if}
@@ -110,7 +110,7 @@
 							type="text"
 							required
 							bind:value={shippingName}
-							class="w-full rounded-xl border border-zinc-200 px-3 py-2.5 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 focus:outline-none"
+							class="field"
 						/>
 					</div>
 					<div>
@@ -122,7 +122,7 @@
 							type="text"
 							required
 							bind:value={shippingPhone}
-							class="w-full rounded-xl border border-zinc-200 px-3 py-2.5 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 focus:outline-none"
+							class="field"
 						/>
 					</div>
 					<div>
@@ -134,8 +134,7 @@
 							required
 							rows="3"
 							bind:value={shippingAddress}
-							class="w-full rounded-xl border border-zinc-200 px-3 py-2.5 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 focus:outline-none"
-						></textarea>
+							class="field"></textarea>
 					</div>
 				</div>
 			</div>
@@ -145,13 +144,17 @@
 			</Button>
 		</form>
 
-		<div class="order-1 h-fit rounded-xl border border-zinc-100 bg-white p-6 shadow-resting md:order-2 md:w-80">
-			<h2 class="mb-4 text-sm font-semibold text-zinc-700">Ringkasan Pesanan</h2>
+		<div class="surface order-1 h-fit p-6 md:sticky md:top-24 md:order-2 md:w-96">
+			<h2 class="mb-4 text-sm font-semibold text-zinc-900">Ringkasan Pesanan</h2>
 			<div class="max-h-64 space-y-3 overflow-y-auto">
 				{#each cart.items as item (item.productId)}
 					<div class="flex items-center gap-3">
-						<div class="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-zinc-100">
-							<ProductImage src={item.image} alt={item.name} class="h-full w-full object-cover" />
+						<div class="h-12 w-12 shrink-0 overflow-hidden rounded-2xl bg-zinc-100">
+							<ProductImage
+								src={item.image}
+								alt={item.name}
+								class="h-full w-full object-contain p-1 mix-blend-multiply"
+							/>
 						</div>
 						<div class="min-w-0 flex-1">
 							<p class="line-clamp-1 text-sm text-zinc-700">{item.name}</p>
@@ -169,7 +172,7 @@
 				class="mt-4 flex justify-between border-t border-zinc-100 pt-4 text-base font-semibold text-zinc-900"
 			>
 				<span>Total</span>
-				<span class="font-mono tabular-nums">{formatPrice(cart.total)}</span>
+				<span class="font-mono text-accent-700 tabular-nums">{formatPrice(cart.total)}</span>
 			</div>
 			<Button
 				type="submit"

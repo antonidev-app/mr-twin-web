@@ -25,7 +25,7 @@
 </script>
 
 <div
-	class="relative overflow-hidden rounded-2xl bg-zinc-100"
+	class="relative overflow-hidden rounded-3xl bg-white shadow-resting"
 	role="region"
 	aria-label="Banner promosi"
 	onmouseenter={() => (paused = true)}
@@ -38,7 +38,12 @@
 		{#each banners as banner (banner.id)}
 			<div class="aspect-21/6 w-full shrink-0">
 				{#if banner.link_url}
-					<a href={banner.link_url} target="_blank" rel="noopener noreferrer" class="block h-full w-full">
+					<a
+						href={banner.link_url}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="block h-full w-full"
+					>
 						<img src={banner.image} alt={banner.title} class="h-full w-full object-cover" />
 					</a>
 				{:else}
@@ -85,7 +90,9 @@
 					onclick={() => (index = i)}
 					aria-label="Ke banner {i + 1}"
 					aria-current={i === index}
-					class="h-1.5 rounded-full transition-all {i === index ? 'w-5 bg-white' : 'w-1.5 bg-white/60'}"
+					class="h-1.5 rounded-full transition-all {i === index
+						? 'w-5 bg-white'
+						: 'w-1.5 bg-white/60'}"
 				></button>
 			{/each}
 		</div>
