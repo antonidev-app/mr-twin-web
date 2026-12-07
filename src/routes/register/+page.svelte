@@ -2,7 +2,6 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import type { PathnameWithSearchOrHash } from '$app/types';
 	import { register } from '$lib/api/auth';
 	import { ApiError } from '$lib/api/client';
 	import { safeRedirectTarget } from '$lib/safe-redirect';
@@ -12,9 +11,7 @@
 
 	let redirectParam = $derived(page.url.searchParams.get('redirect'));
 	let loginHref = $derived(
-		(redirectParam
-			? `/login?redirect=${encodeURIComponent(redirectParam)}`
-			: '/login') as PathnameWithSearchOrHash
+		(redirectParam ? `/login?redirect=${encodeURIComponent(redirectParam)}` : '/login') as '/'
 	);
 
 	let name = $state('');
