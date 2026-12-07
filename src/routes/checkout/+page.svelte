@@ -2,9 +2,10 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
+	import { createAddress, listAddresses } from '$lib/api/account';
 	import { ApiError } from '$lib/api/client';
 	import { checkout, listShippingZones } from '$lib/api/orders';
-	import type { ShippingZone } from '$lib/api/types';
+	import type { Address, ShippingZone } from '$lib/api/types';
 	import ProductImage from '$lib/components/ProductImage.svelte';
 	import Button from '$lib/components/Button.svelte';
 	import { loadMidtransSnap } from '$lib/payment/midtrans';
@@ -16,6 +17,9 @@
 	let shippingPhone = $state('');
 	let shippingAddress = $state('');
 	let submitting = $state(false);
+	let addresses = $state<Address[]>([]);
+	let addressId = $state<number | null>(null);
+	let saveAddress = $state(false);
 	// null until loaded: ordering before then would skip the shipping choice.
 	let zones = $state<ShippingZone[] | null>(null);
 	let zoneId = $state<number | null>(null);
@@ -36,6 +40,30 @@
 		listShippingZones()
 			.then(({ data }) => (zones = data))
 			.catch(() => (errorMessage = 'Gagal memuat ongkos kirim. Muat ulang halaman ini.'));
+		// The address book is a shortcut: if it fails, the form still works by hand.
+		listAddresses(auth.token!)
+			.then(({ data }) => {
+				addresses = data;
+				const preferred = data.find((a) => a.is_default);
+				if (preferred && !shippingAddress) useAddress(preferred.id);
+			})
+			.catch(() => {});
+	});
+
+	function useAddress(id: number | null) {
+		addressId = id;
+		const saved = addresses.find((a) => a.id === id);
+		if (!saved) return;
+
+		shippingName = saved.recipient_name;
+		shippingPhone = saved.phone;
+		shippingAddress = saved.address;
+		zoneId = saved.shipping_zone_id;
+	}
+
+	// A saved zone may since have been switched off.
+	$effect(() => {
+		if (zones && zoneId !== null && !zones.some((zone) => zone.id === zoneId)) zoneId = null;
 	});
 
 	async function submit(e: SubmitEvent) {
@@ -58,6 +86,21 @@
 				auth.token!
 			);
 			cart.clear();
+
+			if (saveAddress && addressId === null) {
+				// The order is placed; failing to remember the address must not undo that.
+				await createAddress(
+					{
+						label: shippingName.slice(0, 50),
+						recipient_name: shippingName,
+						phone: shippingPhone,
+						address: shippingAddress,
+						shipping_zone_id: zoneId,
+						is_default: false
+					},
+					auth.token!
+				).catch(() => {});
+			}
 
 			const orderUrl = resolve('/orders/[id]', { id: String(order.id) });
 
@@ -110,6 +153,21 @@
 				{/if}
 
 				<div class="space-y-4">
+					{#if addresses.length}
+						<label class="block text-sm font-medium text-zinc-700">
+							Alamat tersimpan
+							<select
+								value={addressId}
+								onchange={(e) => useAddress(Number(e.currentTarget.value) || null)}
+								class="field mt-1.5"
+							>
+								<option value={null}>Isi alamat lain</option>
+								{#each addresses as saved (saved.id)}
+									<option value={saved.id}>{saved.label} — {saved.recipient_name}</option>
+								{/each}
+							</select>
+						</label>
+					{/if}
 					<div>
 						<label for="shipping_name" class="mb-1.5 block text-sm font-medium text-zinc-700"
 							>Nama Penerima</label
@@ -157,6 +215,12 @@
 								{/each}
 							</select>
 						</div>
+					{/if}
+					{#if addressId === null}
+						<label class="flex items-center gap-2 text-sm text-zinc-700">
+							<input type="checkbox" bind:checked={saveAddress} />
+							Simpan alamat ini
+						</label>
 					{/if}
 				</div>
 			</div>

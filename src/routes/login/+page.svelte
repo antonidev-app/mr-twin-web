@@ -2,7 +2,6 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import type { PathnameWithSearchOrHash } from '$app/types';
 	import { login } from '$lib/api/auth';
 	import { ApiError } from '$lib/api/client';
 	import { safeRedirectTarget } from '$lib/safe-redirect';
@@ -17,9 +16,7 @@
 
 	let redirectParam = $derived(page.url.searchParams.get('redirect'));
 	let registerHref = $derived(
-		(redirectParam
-			? `/register?redirect=${encodeURIComponent(redirectParam)}`
-			: '/register') as PathnameWithSearchOrHash
+		(redirectParam ? `/register?redirect=${encodeURIComponent(redirectParam)}` : '/register') as '/'
 	);
 
 	async function submit(e: SubmitEvent) {
@@ -69,6 +66,12 @@
 				{submitting ? 'Memproses...' : 'Login'}
 			</Button>
 		</form>
+
+		<p class="mt-4 text-center text-sm">
+			<a href={resolve('/forgot-password')} class="font-medium text-accent-700 hover:underline">
+				Lupa password?
+			</a>
+		</p>
 
 		<p class="mt-6 text-center text-sm text-zinc-500">
 			Belum punya akun?

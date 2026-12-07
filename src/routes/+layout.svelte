@@ -3,7 +3,6 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { navigating } from '$app/state';
-	import type { PathnameWithSearchOrHash } from '$app/types';
 	import ToastStack from '$lib/components/ToastStack.svelte';
 	import Logo from '$lib/components/Logo.svelte';
 	import Button from '$lib/components/Button.svelte';
@@ -22,9 +21,7 @@
 
 	function handleSearch(e: SubmitEvent) {
 		e.preventDefault();
-		const target = (
-			searchQuery ? `/?q=${encodeURIComponent(searchQuery)}` : '/'
-		) as PathnameWithSearchOrHash;
+		const target = (searchQuery ? `/?q=${encodeURIComponent(searchQuery)}` : '/') as '/';
 		goto(resolve(target));
 	}
 </script>
@@ -140,13 +137,14 @@
 						>
 							Logout
 						</button>
-						<span
-							class="ml-1 flex h-9 w-9 items-center justify-center rounded-full bg-accent-100 text-sm font-semibold text-accent-700"
-							title={auth.customer?.name ?? ''}
-							aria-hidden="true"
+						<a
+							href={resolve('/account')}
+							class="ml-1 flex h-9 w-9 items-center justify-center rounded-full bg-accent-100 text-sm font-semibold text-accent-700 transition hover:bg-accent-200"
+							title="Akun saya"
+							aria-label="Akun saya"
 						>
 							{(auth.customer?.name ?? '?').charAt(0).toUpperCase()}
-						</span>
+						</a>
 					{:else}
 						<a
 							href={resolve('/login')}

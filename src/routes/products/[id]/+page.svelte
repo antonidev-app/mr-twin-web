@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import type { PathnameWithSearchOrHash } from '$app/types';
 	import { getRelatedProducts } from '$lib/api/catalog';
 	import type { Product } from '$lib/api/types';
 	import ProductCard from '$lib/components/ProductCard.svelte';
@@ -70,7 +69,7 @@
 			<span>/</span>
 			<a
 				href={resolve(
-					`/?display_category=${encodeURIComponent(data.product.display_category)}` as PathnameWithSearchOrHash
+					`/?display_category=${encodeURIComponent(data.product.display_category)}` as '/'
 				)}
 				class="transition hover:text-accent-700"
 			>

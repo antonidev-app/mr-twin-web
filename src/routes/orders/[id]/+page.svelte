@@ -2,7 +2,6 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import type { PathnameWithSearchOrHash } from '$app/types';
 	import { onMount } from 'svelte';
 	import { ApiError } from '$lib/api/client';
 	import { cancelOrder, completeOrder, getOrder, payOrder } from '$lib/api/orders';
@@ -64,7 +63,7 @@
 
 	onMount(async () => {
 		if (!auth.isLoggedIn) {
-			goto(resolve(`/login?redirect=/orders/${page.params.id}` as PathnameWithSearchOrHash));
+			goto(resolve(`/login?redirect=/orders/${page.params.id}` as '/'));
 			return;
 		}
 		try {

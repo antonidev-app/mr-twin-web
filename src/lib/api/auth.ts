@@ -35,3 +35,19 @@ export function logout(token: string, fetchFn?: typeof fetch) {
 		fetch: fetchFn
 	});
 }
+
+export function forgotPassword(email: string) {
+	return apiFetch<{ message: string }>('/api/auth/forgot-password', {
+		method: 'POST',
+		body: { email }
+	});
+}
+
+export function resetPassword(body: {
+	token: string;
+	email: string;
+	password: string;
+	password_confirmation: string;
+}) {
+	return apiFetch<{ message: string }>('/api/auth/reset-password', { method: 'POST', body });
+}

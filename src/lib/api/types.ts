@@ -44,6 +44,9 @@ export type Customer = {
 	name: string;
 	email: string;
 	phone: string | null;
+	company_name: string | null;
+	tax_id: string | null;
+	company_address: string | null;
 };
 
 export type OrderReturn = {
@@ -98,4 +101,14 @@ export type ShippingZone = {
 	id: number;
 	name: string;
 	rate: number;
+};
+
+export type Address = {
+	id: number;
+	label: string;
+	recipient_name: string;
+	phone: string;
+	address: string;
+	shipping_zone_id: number | null;
+	is_default: boolean;
 };
