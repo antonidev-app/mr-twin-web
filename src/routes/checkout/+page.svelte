@@ -3,7 +3,8 @@
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 	import { ApiError } from '$lib/api/client';
-	import { checkout } from '$lib/api/orders';
+	import { checkout, listShippingZones } from '$lib/api/orders';
+	import type { ShippingZone } from '$lib/api/types';
 	import ProductImage from '$lib/components/ProductImage.svelte';
 	import Button from '$lib/components/Button.svelte';
 	import { loadMidtransSnap } from '$lib/payment/midtrans';
@@ -15,6 +16,10 @@
 	let shippingPhone = $state('');
 	let shippingAddress = $state('');
 	let submitting = $state(false);
+	// null until loaded: ordering before then would skip the shipping choice.
+	let zones = $state<ShippingZone[] | null>(null);
+	let zoneId = $state<number | null>(null);
+	let shippingCost = $derived(zones?.find((zone) => zone.id === zoneId)?.rate ?? 0);
 	let errorMessage = $state('');
 
 	onMount(() => {
@@ -28,6 +33,9 @@
 		}
 		shippingName = auth.customer?.name ?? '';
 		shippingPhone = auth.customer?.phone ?? '';
+		listShippingZones()
+			.then(({ data }) => (zones = data))
+			.catch(() => (errorMessage = 'Gagal memuat ongkos kirim. Muat ulang halaman ini.'));
 	});
 
 	async function submit(e: SubmitEvent) {
@@ -44,7 +52,8 @@
 					})),
 					shipping_name: shippingName,
 					shipping_phone: shippingPhone,
-					shipping_address: shippingAddress
+					shipping_address: shippingAddress,
+					shipping_zone_id: zoneId
 				},
 				auth.token!
 			);
@@ -136,10 +145,23 @@
 							bind:value={shippingAddress}
 							class="field"></textarea>
 					</div>
+					{#if zones?.length}
+						<div>
+							<label for="shipping_zone" class="mb-1.5 block text-sm font-medium text-zinc-700">
+								Zona Pengiriman
+							</label>
+							<select id="shipping_zone" required bind:value={zoneId} class="field">
+								<option value={null} disabled>Pilih zona</option>
+								{#each zones as zone (zone.id)}
+									<option value={zone.id}>{zone.name} — {formatPrice(zone.rate)}</option>
+								{/each}
+							</select>
+						</div>
+					{/if}
 				</div>
 			</div>
 
-			<Button type="submit" disabled={submitting} class="w-full md:hidden">
+			<Button type="submit" disabled={submitting || zones === null} class="w-full md:hidden">
 				{submitting ? 'Memproses...' : 'Buat Pesanan'}
 			</Button>
 		</form>
@@ -168,16 +190,26 @@
 					</div>
 				{/each}
 			</div>
+			{#if zones?.length}
+				<div class="mt-4 flex justify-between text-sm text-zinc-600">
+					<span>Ongkos kirim</span>
+					<span class="font-mono tabular-nums">
+						{zoneId === null ? 'Pilih zona' : formatPrice(shippingCost)}
+					</span>
+				</div>
+			{/if}
 			<div
 				class="mt-4 flex justify-between border-t border-zinc-100 pt-4 text-base font-semibold text-zinc-900"
 			>
 				<span>Total</span>
-				<span class="font-mono text-accent-700 tabular-nums">{formatPrice(cart.total)}</span>
+				<span class="font-mono text-accent-700 tabular-nums"
+					>{formatPrice(cart.total + shippingCost)}</span
+				>
 			</div>
 			<Button
 				type="submit"
 				form="checkout-form"
-				disabled={submitting}
+				disabled={submitting || zones === null}
 				class="mt-4 hidden w-full md:flex"
 			>
 				{submitting ? 'Memproses...' : 'Buat Pesanan'}

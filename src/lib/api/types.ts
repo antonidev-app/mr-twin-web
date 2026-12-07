@@ -46,7 +46,21 @@ export type Customer = {
 	phone: string | null;
 };
 
+export type OrderReturn = {
+	id: number;
+	return_number: string;
+	status: string;
+	reason: string;
+	admin_note: string | null;
+	refund_amount: number;
+	refunded_at: string | null;
+	items: { id: number; item_name: string; quantity: number }[];
+};
+
 export type OrderItem = {
+	id: number;
+	/** Only on the order detail. */
+	returnable_quantity?: number;
 	item_name: string;
 	sku: string | null;
 	unit_price: number;
@@ -67,6 +81,21 @@ export type Order = {
 	shipping_name: string;
 	shipping_phone: string;
 	shipping_address: string;
+	shipping_zone_name: string | null;
+	shipping_cost: number;
+	courier: string | null;
+	tracking_number: string | null;
+	shipped_at: string | null;
 	created_at: string;
 	items: OrderItem[];
+	can_return: boolean;
+	return_deadline: string | null;
+	/** Only on the order detail. */
+	returns?: OrderReturn[];
+};
+
+export type ShippingZone = {
+	id: number;
+	name: string;
+	rate: number;
 };

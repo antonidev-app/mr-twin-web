@@ -5,18 +5,21 @@
 	import type { PathnameWithSearchOrHash } from '$app/types';
 	import { onMount } from 'svelte';
 	import { ApiError } from '$lib/api/client';
-	import { getOrder, payOrder } from '$lib/api/orders';
+	import { cancelOrder, completeOrder, getOrder, payOrder } from '$lib/api/orders';
 	import type { Order } from '$lib/api/types';
 	import { formatCountdown, formatPrice, orderStatusClass, paymentStatusClass } from '$lib/format';
 	import { loadMidtransSnap } from '$lib/payment/midtrans';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import Button from '$lib/components/Button.svelte';
+	import OrderReturns from '$lib/components/OrderReturns.svelte';
 
 	let order = $state<Order | null>(null);
 	let loading = $state(true);
 	let notFound = $state(false);
 	let paying = $state(false);
+	let cancelling = $state(false);
+	let completing = $state(false);
 	let remainingSeconds = $state<number | null>(null);
 
 	let isPastDeadline = $derived(remainingSeconds !== null && remainingSeconds <= 0);
@@ -31,7 +34,12 @@
 	// whatever the server has actually decided (`payment_status: expired`
 	// once the deadline guard on POST /pay or the Midtrans webhook lands).
 	$effect(() => {
-		if (!order || order.payment_status === 'paid' || !order.expires_at) {
+		if (
+			!order ||
+			order.status !== 'pending' ||
+			order.payment_status === 'paid' ||
+			!order.expires_at
+		) {
 			remainingSeconds = null;
 			return;
 		}
@@ -67,6 +75,36 @@
 			loading = false;
 		}
 	});
+
+	async function cancel() {
+		if (!confirm('Batalkan pesanan ini?')) return;
+
+		cancelling = true;
+		try {
+			order = (await cancelOrder(page.params.id!, auth.token!)).data;
+			toast.show('Pesanan dibatalkan.');
+		} catch (err) {
+			toast.show(err instanceof ApiError ? err.message : 'Gagal membatalkan pesanan.', 'error');
+			await loadOrder().catch(() => {});
+		} finally {
+			cancelling = false;
+		}
+	}
+
+	async function confirmReceived() {
+		if (!confirm('Pastikan barang sudah kamu terima. Selesaikan pesanan?')) return;
+
+		completing = true;
+		try {
+			order = (await completeOrder(page.params.id!, auth.token!)).data;
+			toast.show('Terima kasih, pesanan selesai.');
+		} catch (err) {
+			toast.show(err instanceof ApiError ? err.message : 'Gagal menyelesaikan pesanan.', 'error');
+			await loadOrder().catch(() => {});
+		} finally {
+			completing = false;
+		}
+	}
 
 	async function payNow() {
 		paying = true;
@@ -134,7 +172,15 @@
 				</div>
 			</div>
 
-			{#if order.payment_status !== 'paid'}
+			{#if order.status === 'cancelled'}
+				<div class="mb-5 rounded-lg bg-zinc-50 p-5">
+					<p class="text-sm text-zinc-600">
+						{order.payment_status === 'paid'
+							? 'Pesanan ini dibatalkan. Kami akan menghubungi kamu soal pembayaran yang sudah masuk.'
+							: 'Pesanan ini sudah dibatalkan. Silakan buat pesanan baru bila masih berminat.'}
+					</p>
+				</div>
+			{:else if order.status === 'pending' && order.payment_status !== 'paid'}
 				<div class="mb-5 rounded-lg bg-warning-50 p-5">
 					{#if isPastDeadline}
 						<p class="text-sm text-zinc-600">
@@ -156,8 +202,33 @@
 								>
 							</p>
 						{/if}
-						<Button onclick={payNow} disabled={paying}>
-							{paying ? 'Memproses...' : 'Bayar Sekarang'}
+						<div class="flex flex-wrap gap-3">
+							<Button onclick={payNow} disabled={paying || cancelling}>
+								{paying ? 'Memproses...' : 'Bayar Sekarang'}
+							</Button>
+							<Button onclick={cancel} disabled={paying || cancelling} variant="outline">
+								{cancelling ? 'Membatalkan...' : 'Batalkan Pesanan'}
+							</Button>
+						</div>
+					{/if}
+				</div>
+			{/if}
+
+			{#if order.shipped_at}
+				<div class="mb-5 rounded-lg bg-zinc-50 p-5 text-sm text-zinc-600">
+					<p>
+						Dikirim {new Date(order.shipped_at).toLocaleString('id-ID')} via
+						<span class="font-semibold text-zinc-900">{order.courier}</span>
+					</p>
+					{#if order.tracking_number}
+						<p>
+							Nomor resi:
+							<span class="font-mono font-semibold text-zinc-900">{order.tracking_number}</span>
+						</p>
+					{/if}
+					{#if order.status === 'shipped'}
+						<Button onclick={confirmReceived} disabled={completing} class="mt-3">
+							{completing ? 'Memproses...' : 'Pesanan Diterima'}
 						</Button>
 					{/if}
 				</div>
@@ -171,6 +242,12 @@
 						<span class="font-mono tabular-nums">{formatPrice(item.subtotal)}</span>
 					</div>
 				{/each}
+				{#if order.shipping_zone_name}
+					<div class="flex justify-between py-1 text-sm text-zinc-600">
+						<span>Ongkos kirim ({order.shipping_zone_name})</span>
+						<span class="font-mono tabular-nums">{formatPrice(order.shipping_cost)}</span>
+					</div>
+				{/if}
 				<div
 					class="mt-2 flex justify-between border-t border-zinc-100 pt-2 text-sm font-semibold text-zinc-900"
 				>
@@ -180,6 +257,8 @@
 					>
 				</div>
 			</div>
+
+			<OrderReturns {order} onFiled={loadOrder} />
 
 			<div class="border-t border-zinc-100 pt-5">
 				<h2 class="mb-2 text-sm font-semibold text-zinc-700">Pengiriman</h2>

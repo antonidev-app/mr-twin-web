@@ -27,14 +27,21 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
 		if (value !== undefined && value !== '') url.searchParams.set(key, String(value));
 	}
 
+	// For FormData the browser sets Content-Type itself, with the boundary.
+	const isFormData = options.body instanceof FormData;
+
 	const headers: Record<string, string> = { Accept: 'application/json' };
-	if (options.body !== undefined) headers['Content-Type'] = 'application/json';
+	if (options.body !== undefined && !isFormData) headers['Content-Type'] = 'application/json';
 	if (options.token) headers.Authorization = `Bearer ${options.token}`;
 
 	const response = await f(url.toString(), {
 		method: options.method ?? 'GET',
 		headers,
-		body: options.body !== undefined ? JSON.stringify(options.body) : undefined
+		body: isFormData
+			? (options.body as FormData)
+			: options.body !== undefined
+				? JSON.stringify(options.body)
+				: undefined
 	});
 
 	const isJson = response.headers.get('content-type')?.includes('application/json');
