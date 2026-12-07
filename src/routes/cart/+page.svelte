@@ -51,7 +51,7 @@
 						class="surface flex flex-wrap items-center gap-3 p-4 sm:flex-nowrap sm:gap-4"
 					>
 						<div class="flex min-w-50 flex-1 items-center gap-3">
-							<div class="h-16 w-16 shrink-0 overflow-hidden rounded-2xl bg-zinc-100">
+							<div class="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-zinc-100">
 								<ProductImage
 									src={item.image}
 									alt={item.name}
@@ -72,11 +72,11 @@
 						</div>
 
 						<div class="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-normal">
-							<div class="flex items-center rounded-full bg-zinc-100">
+							<div class="flex items-center rounded-lg bg-zinc-100">
 								<button
 									type="button"
 									onclick={() => cart.updateQuantity(item.productId, item.quantity - 1)}
-									class="rounded-l-full px-3 py-1.5 text-zinc-500 transition hover:bg-zinc-200/70 active:scale-[0.98]"
+									class="rounded-l-lg px-3 py-1.5 text-zinc-500 transition hover:bg-zinc-200/70 active:scale-[0.98]"
 									aria-label="Kurangi jumlah"
 								>
 									−
@@ -85,7 +85,7 @@
 								<button
 									type="button"
 									onclick={() => cart.updateQuantity(item.productId, item.quantity + 1)}
-									class="rounded-r-full px-3 py-1.5 text-zinc-500 transition hover:bg-zinc-200/70 active:scale-[0.98]"
+									class="rounded-r-lg px-3 py-1.5 text-zinc-500 transition hover:bg-zinc-200/70 active:scale-[0.98]"
 									aria-label="Tambah jumlah"
 								>
 									+
@@ -98,7 +98,7 @@
 							</p>
 							<button
 								onclick={() => cart.remove(item.productId)}
-								class="shrink-0 rounded-full p-2 text-zinc-400 transition hover:bg-red-50 hover:text-red-500 active:scale-[0.98]"
+								class="shrink-0 rounded-lg p-2 text-zinc-400 transition hover:bg-red-50 hover:text-red-500 active:scale-[0.98]"
 								aria-label="Hapus dari keranjang"
 							>
 								<svg

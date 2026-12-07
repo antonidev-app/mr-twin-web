@@ -67,7 +67,7 @@
 
 <div class="space-y-5 px-3 pt-2 pb-4 sm:px-5">
 	<section
-		class="relative overflow-hidden rounded-3xl bg-linear-to-br from-accent-600 via-accent-600 to-accent-800 px-6 py-8 sm:px-10 sm:py-10"
+		class="relative overflow-hidden rounded-lg bg-linear-to-br from-accent-600 via-accent-600 to-accent-800 px-6 py-8 sm:px-10 sm:py-10"
 	>
 		<div
 			class="pointer-events-none absolute -top-16 -right-10 h-64 w-64 rounded-full bg-accent-400/30 blur-2xl"
@@ -101,7 +101,7 @@
 					type="button"
 					onclick={() => selectCategory(category)}
 					aria-pressed={displayCategory === category}
-					class="rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap transition active:scale-[0.98] {displayCategory ===
+					class="rounded-lg px-4 py-2 text-sm font-medium whitespace-nowrap transition active:scale-[0.98] {displayCategory ===
 					category
 						? 'bg-accent-600 text-white shadow-resting'
 						: 'bg-white text-zinc-700 shadow-resting hover:bg-accent-50 hover:text-accent-700'}"
@@ -195,7 +195,7 @@
 							onclick={() => goToPage(data.products.meta.current_page - 1)}
 							disabled={data.products.meta.current_page <= 1}
 							aria-label="Halaman sebelumnya"
-							class="flex h-10 w-10 items-center justify-center rounded-full bg-white text-zinc-600 shadow-resting transition hover:bg-accent-50 hover:text-accent-700 disabled:pointer-events-none disabled:opacity-30"
+							class="flex h-10 w-10 items-center justify-center rounded-lg bg-white text-zinc-600 shadow-resting transition hover:bg-accent-50 hover:text-accent-700 disabled:pointer-events-none disabled:opacity-30"
 						>
 							<svg viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4">
 								<path
@@ -209,7 +209,7 @@
 							<button
 								onclick={() => goToPage(pageNumber)}
 								aria-current={data.products.meta.current_page === pageNumber ? 'page' : undefined}
-								class="h-10 w-10 rounded-full text-sm font-medium transition active:scale-[0.98] {data
+								class="h-10 w-10 rounded-lg text-sm font-medium transition active:scale-[0.98] {data
 									.products.meta.current_page === pageNumber
 									? 'bg-accent-600 text-white shadow-resting'
 									: 'bg-white text-zinc-600 shadow-resting hover:bg-accent-50 hover:text-accent-700'}"
@@ -221,7 +221,7 @@
 							onclick={() => goToPage(data.products.meta.current_page + 1)}
 							disabled={data.products.meta.current_page >= data.products.meta.last_page}
 							aria-label="Halaman berikutnya"
-							class="flex h-10 w-10 items-center justify-center rounded-full bg-white text-zinc-600 shadow-resting transition hover:bg-accent-50 hover:text-accent-700 disabled:pointer-events-none disabled:opacity-30"
+							class="flex h-10 w-10 items-center justify-center rounded-lg bg-white text-zinc-600 shadow-resting transition hover:bg-accent-50 hover:text-accent-700 disabled:pointer-events-none disabled:opacity-30"
 						>
 							<svg viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4">
 								<path

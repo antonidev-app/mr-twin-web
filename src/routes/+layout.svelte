@@ -50,7 +50,7 @@
 			class="sticky top-0 z-40 bg-linear-to-b from-zinc-100 via-zinc-100/90 to-transparent px-3 pt-3 pb-2 sm:px-5 sm:pt-5"
 		>
 			<div
-				class="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl bg-white px-4 py-3 shadow-resting sm:gap-x-6"
+				class="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg bg-white px-4 py-3 shadow-resting sm:gap-x-6"
 			>
 				<a href={resolve('/')} class="flex shrink-0 items-center gap-2.5">
 					<Logo class="h-9 w-9" />
@@ -79,7 +79,7 @@
 							type="search"
 							placeholder="Cari produk..."
 							bind:value={searchQuery}
-							class="w-full rounded-full border border-transparent bg-zinc-100 py-2.5 pr-4 pl-10 text-sm transition placeholder:text-zinc-400 focus:border-accent-500 focus:bg-white focus:ring-4 focus:ring-accent-500/10 focus:outline-none"
+							class="w-full rounded-lg border border-transparent bg-zinc-100 py-2.5 pr-4 pl-10 text-sm transition placeholder:text-zinc-400 focus:border-accent-500 focus:bg-white focus:ring-4 focus:ring-accent-500/10 focus:outline-none"
 						/>
 					</div>
 				</form>
@@ -88,7 +88,7 @@
 					{#if auth.isLoggedIn}
 						<a
 							href={resolve('/orders')}
-							class="flex items-center gap-1.5 rounded-full px-3 py-2 font-medium text-zinc-700 transition hover:bg-zinc-100 active:scale-[0.98]"
+							class="flex items-center gap-1.5 rounded-lg px-3 py-2 font-medium text-zinc-700 transition hover:bg-zinc-100 active:scale-[0.98]"
 						>
 							<svg
 								viewBox="0 0 24 24"
@@ -109,7 +109,7 @@
 					<a
 						href={resolve('/cart')}
 						aria-label="Keranjang"
-						class="relative flex items-center gap-1.5 rounded-full px-3 py-2 font-medium text-zinc-700 transition hover:bg-zinc-100 active:scale-[0.98]"
+						class="relative flex items-center gap-1.5 rounded-lg px-3 py-2 font-medium text-zinc-700 transition hover:bg-zinc-100 active:scale-[0.98]"
 					>
 						<svg
 							viewBox="0 0 24 24"
@@ -136,7 +136,7 @@
 					{#if auth.isLoggedIn}
 						<button
 							onclick={handleLogout}
-							class="rounded-full px-3 py-2 font-medium text-zinc-700 transition hover:bg-zinc-100 active:scale-[0.98]"
+							class="rounded-lg px-3 py-2 font-medium text-zinc-700 transition hover:bg-zinc-100 active:scale-[0.98]"
 						>
 							Logout
 						</button>
@@ -150,7 +150,7 @@
 					{:else}
 						<a
 							href={resolve('/login')}
-							class="rounded-full px-3 py-2 font-medium text-zinc-700 transition hover:bg-zinc-100 active:scale-[0.98]"
+							class="rounded-lg px-3 py-2 font-medium text-zinc-700 transition hover:bg-zinc-100 active:scale-[0.98]"
 						>
 							Login
 						</a>
@@ -166,7 +166,7 @@
 
 		<footer class="px-3 pt-4 pb-5 sm:px-5">
 			<div
-				class="flex flex-col gap-1 rounded-2xl bg-white px-5 py-4 text-xs text-zinc-500 shadow-resting sm:flex-row sm:items-center sm:justify-between"
+				class="flex flex-col gap-1 rounded-lg bg-white px-5 py-4 text-xs text-zinc-500 shadow-resting sm:flex-row sm:items-center sm:justify-between"
 			>
 				<span>Belanja IT tepercaya · Checkout aman & cepat</span>
 				<span>

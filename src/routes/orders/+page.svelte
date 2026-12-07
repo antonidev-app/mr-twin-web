@@ -32,7 +32,7 @@
 	{#if loading}
 		<div class="space-y-3">
 			{#each Array(3) as _, i (i)}
-				<div class="h-20 animate-pulse rounded-3xl bg-white"></div>
+				<div class="h-20 animate-pulse rounded-lg bg-white"></div>
 			{/each}
 		</div>
 	{:else if orders.length === 0}
@@ -58,7 +58,7 @@
 							{formatPrice(order.total_amount)}
 						</p>
 						<span
-							class="rounded-full px-2.5 py-1 text-xs font-medium capitalize {orderStatusClass(
+							class="rounded-lg px-2.5 py-1 text-xs font-medium capitalize {orderStatusClass(
 								order.status
 							)}"
 						>

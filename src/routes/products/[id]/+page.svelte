@@ -63,7 +63,7 @@
 <div class="px-3 pt-2 pb-4 sm:px-5">
 	<nav
 		aria-label="Breadcrumb"
-		class="mb-4 inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm text-zinc-500 shadow-resting"
+		class="mb-4 inline-flex items-center gap-1.5 rounded-lg bg-white px-4 py-2 text-sm text-zinc-500 shadow-resting"
 	>
 		<a href={resolve('/')} class="transition hover:text-accent-700">Katalog</a>
 		{#if data.product.display_category}
@@ -80,7 +80,7 @@
 	</nav>
 
 	<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-		<div class="aspect-square overflow-hidden rounded-3xl bg-white shadow-resting">
+		<div class="aspect-square overflow-hidden rounded-lg bg-white shadow-resting">
 			<ProductImage
 				src={data.product.images[0]}
 				alt={data.product.name}
@@ -106,14 +106,14 @@
 			<div class="mb-6">
 				{#if data.product.stock > 0}
 					<span
-						class="inline-flex items-center gap-1.5 rounded-full bg-accent-100 px-3 py-1 text-sm font-medium text-accent-700"
+						class="inline-flex items-center gap-1.5 rounded-lg bg-accent-100 px-3 py-1 text-sm font-medium text-accent-700"
 					>
 						<span class="h-1.5 w-1.5 rounded-full bg-accent-500"></span>
 						Stok tersedia · {data.product.stock}
 					</span>
 				{:else}
 					<span
-						class="inline-flex items-center gap-1.5 rounded-full bg-red-100 px-3 py-1 text-sm font-medium text-red-700"
+						class="inline-flex items-center gap-1.5 rounded-lg bg-red-100 px-3 py-1 text-sm font-medium text-red-700"
 					>
 						<span class="h-1.5 w-1.5 rounded-full bg-red-500"></span>
 						Stok habis
@@ -129,11 +129,11 @@
 
 			{#if data.product.stock > 0}
 				<div class="flex items-center gap-3">
-					<div class="flex items-center rounded-full bg-zinc-100">
+					<div class="flex items-center rounded-lg bg-zinc-100">
 						<button
 							type="button"
 							onclick={() => (quantity = Math.max(1, quantity - 1))}
-							class="rounded-l-full px-4 py-2.5 text-zinc-500 transition hover:bg-zinc-200/70 active:scale-[0.98]"
+							class="rounded-l-lg px-4 py-2.5 text-zinc-500 transition hover:bg-zinc-200/70 active:scale-[0.98]"
 							aria-label="Kurangi jumlah"
 						>
 							−
@@ -148,7 +148,7 @@
 						<button
 							type="button"
 							onclick={() => (quantity = Math.min(data.product.stock, quantity + 1))}
-							class="rounded-r-full px-4 py-2.5 text-zinc-500 transition hover:bg-zinc-200/70 active:scale-[0.98]"
+							class="rounded-r-lg px-4 py-2.5 text-zinc-500 transition hover:bg-zinc-200/70 active:scale-[0.98]"
 							aria-label="Tambah jumlah"
 						>
 							+
@@ -164,7 +164,7 @@
 			{:else}
 				<button
 					disabled
-					class="w-full cursor-not-allowed rounded-full bg-zinc-100 px-4 py-2.5 text-sm font-medium text-zinc-400"
+					class="w-full cursor-not-allowed rounded-lg bg-zinc-100 px-4 py-2.5 text-sm font-medium text-zinc-400"
 				>
 					Stok Habis
 				</button>
@@ -178,7 +178,7 @@
 			<div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
 				{#if relatedLoading}
 					{#each Array(4) as _, i (i)}
-						<div class="aspect-square animate-pulse rounded-3xl bg-white"></div>
+						<div class="aspect-square animate-pulse rounded-lg bg-white"></div>
 					{/each}
 				{:else}
 					{#each related as product (product.id)}

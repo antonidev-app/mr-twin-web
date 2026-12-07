@@ -25,7 +25,7 @@
 </script>
 
 <div
-	class="relative overflow-hidden rounded-3xl bg-white shadow-resting"
+	class="relative overflow-hidden rounded-lg bg-white shadow-resting"
 	role="region"
 	aria-label="Banner promosi"
 	onmouseenter={() => (paused = true)}
@@ -58,7 +58,7 @@
 			type="button"
 			onclick={prev}
 			aria-label="Banner sebelumnya"
-			class="absolute top-1/2 left-3 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 text-zinc-700 backdrop-blur transition hover:bg-white active:scale-[0.96]"
+			class="absolute top-1/2 left-3 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg bg-white/80 text-zinc-700 backdrop-blur transition hover:bg-white active:scale-[0.96]"
 		>
 			<svg viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4">
 				<path
@@ -72,7 +72,7 @@
 			type="button"
 			onclick={next}
 			aria-label="Banner berikutnya"
-			class="absolute top-1/2 right-3 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 text-zinc-700 backdrop-blur transition hover:bg-white active:scale-[0.96]"
+			class="absolute top-1/2 right-3 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg bg-white/80 text-zinc-700 backdrop-blur transition hover:bg-white active:scale-[0.96]"
 		>
 			<svg viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4">
 				<path

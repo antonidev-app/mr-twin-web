@@ -22,7 +22,7 @@
 	} = $props();
 
 	const base =
-		'inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50';
+		'inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50';
 
 	const variants: Record<Variant, string> = {
 		primary: 'bg-accent-600 text-white shadow-resting hover:bg-accent-700 hover:shadow-lifted',

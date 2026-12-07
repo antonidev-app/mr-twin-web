@@ -95,7 +95,7 @@
 				<h2 class="mb-4 text-sm font-semibold text-zinc-900">Informasi Pengiriman</h2>
 
 				{#if errorMessage}
-					<div class="mb-4 rounded-2xl border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+					<div class="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-600">
 						{errorMessage}
 					</div>
 				{/if}
@@ -149,7 +149,7 @@
 			<div class="max-h-64 space-y-3 overflow-y-auto">
 				{#each cart.items as item (item.productId)}
 					<div class="flex items-center gap-3">
-						<div class="h-12 w-12 shrink-0 overflow-hidden rounded-2xl bg-zinc-100">
+						<div class="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-zinc-100">
 							<ProductImage
 								src={item.image}
 								alt={item.name}

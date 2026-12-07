@@ -11,7 +11,7 @@
 
 <a
 	href={resolve('/products/[id]', { id: String(product.id) })}
-	class="group flex h-full flex-col overflow-hidden rounded-3xl bg-white shadow-resting transition duration-200 hover:-translate-y-1 hover:shadow-lifted"
+	class="group flex h-full flex-col overflow-hidden rounded-lg bg-white shadow-resting transition duration-200 hover:-translate-y-1 hover:shadow-lifted"
 >
 	<div class="relative aspect-square w-full overflow-hidden bg-zinc-100">
 		<ProductImage
@@ -21,33 +21,33 @@
 		/>
 		{#if product.display_category}
 			<span
-				class="absolute top-3 left-3 max-w-[70%] truncate rounded-full bg-white/85 px-2.5 py-1 text-[10px] font-semibold tracking-wide text-accent-700 uppercase backdrop-blur-sm"
+				class="absolute top-3 left-3 max-w-[70%] truncate rounded-lg bg-white/85 px-2.5 py-1 text-[10px] font-semibold tracking-wide text-accent-700 uppercase backdrop-blur-sm"
 			>
 				{product.display_category}
 			</span>
 		{/if}
 		{#if product.stock <= 0}
 			<span
-				class="absolute bottom-9 left-1/2 -translate-x-1/2 rounded-full bg-zinc-900 px-3 py-1 text-[11px] font-semibold whitespace-nowrap text-white"
+				class="absolute bottom-9 left-1/2 -translate-x-1/2 rounded-lg bg-zinc-900 px-3 py-1 text-[11px] font-semibold whitespace-nowrap text-white"
 			>
 				Stok Habis
 			</span>
 		{:else if isLowStock}
 			<span
-				class="absolute bottom-9 left-1/2 -translate-x-1/2 rounded-full bg-warning-300 px-3 py-1 text-[11px] font-semibold whitespace-nowrap text-warning-900"
+				class="absolute bottom-9 left-1/2 -translate-x-1/2 rounded-lg bg-warning-300 px-3 py-1 text-[11px] font-semibold whitespace-nowrap text-warning-900"
 			>
 				Stok Terbatas
 			</span>
 		{/if}
 	</div>
 	<div
-		class="relative -mt-6 flex flex-1 flex-col items-center gap-3 rounded-t-3xl bg-white px-3 pt-4 pb-4 text-center"
+		class="relative -mt-6 flex flex-1 flex-col items-center gap-3 rounded-t-lg bg-white px-3 pt-4 pb-4 text-center"
 	>
 		<span class="line-clamp-2 min-h-10 text-sm leading-5 font-semibold text-zinc-800">
 			{product.name}
 		</span>
 		<span
-			class="mt-auto inline-flex items-center gap-1.5 rounded-full border border-accent-300 px-3.5 py-1 font-mono text-sm font-semibold text-accent-700 tabular-nums transition group-hover:border-accent-600 group-hover:bg-accent-600 group-hover:text-white"
+			class="mt-auto inline-flex items-center gap-1.5 rounded-lg border border-accent-300 px-3.5 py-1 font-mono text-sm font-semibold text-accent-700 tabular-nums transition group-hover:border-accent-600 group-hover:bg-accent-600 group-hover:text-white"
 		>
 			<svg
 				viewBox="0 0 24 24"

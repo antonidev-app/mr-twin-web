@@ -100,13 +100,13 @@
 <div class="px-3 pt-2 pb-4 sm:px-5">
 	<a
 		href={resolve('/orders')}
-		class="mb-4 inline-flex items-center gap-1 rounded-full bg-white px-4 py-2 text-sm text-zinc-500 shadow-resting transition hover:text-accent-700"
+		class="mb-4 inline-flex items-center gap-1 rounded-lg bg-white px-4 py-2 text-sm text-zinc-500 shadow-resting transition hover:text-accent-700"
 	>
 		&larr; Pesanan Saya
 	</a>
 
 	{#if loading}
-		<div class="h-56 animate-pulse rounded-3xl bg-white"></div>
+		<div class="h-56 animate-pulse rounded-lg bg-white"></div>
 	{:else if notFound || !order}
 		<div class="surface py-20 text-center text-zinc-500">Pesanan tidak ditemukan.</div>
 	{:else}
@@ -118,14 +118,14 @@
 				</div>
 				<div class="flex flex-col items-end gap-1.5">
 					<span
-						class="rounded-full px-3 py-1 text-xs font-medium capitalize {orderStatusClass(
+						class="rounded-lg px-3 py-1 text-xs font-medium capitalize {orderStatusClass(
 							order.status
 						)}"
 					>
 						{order.status}
 					</span>
 					<span
-						class="rounded-full px-3 py-1 text-xs font-medium capitalize {paymentStatusClass(
+						class="rounded-lg px-3 py-1 text-xs font-medium capitalize {paymentStatusClass(
 							order.payment_status
 						)}"
 					>
@@ -135,7 +135,7 @@
 			</div>
 
 			{#if order.payment_status !== 'paid'}
-				<div class="mb-5 rounded-2xl bg-warning-50 p-5">
+				<div class="mb-5 rounded-lg bg-warning-50 p-5">
 					{#if isPastDeadline}
 						<p class="text-sm text-zinc-600">
 							Batas waktu pembayaran pesanan ini sudah lewat. Silakan buat pesanan baru.
