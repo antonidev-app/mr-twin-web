@@ -69,29 +69,7 @@
 </svelte:head>
 
 <div class="space-y-5 px-3 pt-2 pb-4 sm:px-5">
-	<section
-		class="relative overflow-hidden rounded-lg bg-linear-to-br from-accent-600 via-accent-600 to-accent-800 px-6 py-8 sm:px-10 sm:py-10"
-	>
-		<div
-			class="pointer-events-none absolute -top-16 -right-10 h-64 w-64 rounded-full bg-accent-400/30 blur-2xl"
-			aria-hidden="true"
-		></div>
-		<div
-			class="pointer-events-none absolute -right-24 -bottom-24 h-72 w-72 rounded-full border-40 border-white/5"
-			aria-hidden="true"
-		></div>
-		<div class="relative">
-			<p class="mb-2 text-xs font-semibold tracking-[0.14em] text-accent-100 uppercase">
-				Semua kebutuhan IT, satu tempat belanja
-			</p>
-			<h1 class="max-w-xl text-3xl font-medium tracking-tight text-white sm:text-4xl">
-				Upgrade Perangkat Kerja & Hiburan Kamu
-			</h1>
-			<p class="mt-2 text-sm text-accent-100">
-				{data.products.meta.total} produk pilihan siap kirim, harga langsung dari gudang
-			</p>
-		</div>
-	</section>
+	<h1 class="sr-only">Katalog Mr. Twin</h1>
 
 	{#if data.banners.length > 0}
 		<PromoBannerCarousel banners={data.banners} />
