@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { listBanners, listCategories, listProducts } from '$lib/api/catalog';
+import { listBanners, listBrands, listCategories, listProducts } from '$lib/api/catalog';
 import { auth } from '$lib/stores/auth.svelte';
 import type { PageLoad } from './$types';
 
@@ -15,13 +15,20 @@ export const load: PageLoad = async ({ url, fetch, parent }) => {
 	};
 
 	try {
-		const [products, categories, banners] = await Promise.all([
+		const [products, categories, banners, brands] = await Promise.all([
 			listProducts({ ...filters, branch_id: branchId ?? undefined }, fetch, auth.token),
 			listCategories(fetch),
-			listBanners(fetch)
+			listBanners(fetch),
+			listBrands(fetch)
 		]);
 
-		return { products, categories: categories.data, banners: banners.data, filters };
+		return {
+			products,
+			categories: categories.data,
+			banners: banners.data,
+			brands: brands.data,
+			filters
+		};
 	} catch {
 		error(503, 'Tidak bisa memuat katalog saat ini. Coba lagi sebentar.');
 	}

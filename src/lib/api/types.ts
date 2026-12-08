@@ -132,3 +132,10 @@ export type Address = {
 	shipping_zone_id: number | null;
 	is_default: boolean;
 };
+
+export type Brand = {
+	id: number;
+	name: string;
+	logo: string | null;
+	products_count: number;
+};

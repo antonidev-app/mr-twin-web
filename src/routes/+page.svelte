@@ -5,6 +5,7 @@
 	import ProductCard from '$lib/components/ProductCard.svelte';
 	import PromoBannerCarousel from '$lib/components/PromoBannerCarousel.svelte';
 	import Button from '$lib/components/Button.svelte';
+	import BrandPicker from '$lib/components/BrandPicker.svelte';
 	import { branchPicker } from '$lib/branch.svelte';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import type { PageProps } from './$types';
@@ -16,6 +17,7 @@
 	let q = $state('');
 	let displayCategory = $state('');
 	let brand = $state('');
+	let brandPickerOpen = $state(false);
 	let minPrice = $state('');
 	let maxPrice = $state('');
 
@@ -44,6 +46,11 @@
 
 	function selectCategory(category: string) {
 		displayCategory = category;
+		applyFilters();
+	}
+
+	function selectBrand(name: string) {
+		brand = name;
 		applyFilters();
 	}
 
@@ -127,16 +134,24 @@
 					</div>
 				{/if}
 
-				<div class="surface p-5">
-					<label class="mb-2 block text-sm font-semibold text-zinc-900" for="brand">Brand</label>
-					<input
-						id="brand"
-						type="text"
-						placeholder="Semua brand"
-						bind:value={brand}
-						class="field"
-					/>
-				</div>
+				{#if data.brands.length || brand}
+					<div class="surface p-5">
+						<span class="mb-2 block text-sm font-semibold text-zinc-900">Brand</span>
+						<button
+							type="button"
+							onclick={() => (brandPickerOpen = true)}
+							aria-label="Pilih brand"
+							class="field flex items-center justify-between gap-2 text-left"
+						>
+							<span class="truncate {brand ? 'text-zinc-900' : 'text-zinc-500'}">
+								{brand || 'Semua brand'}
+							</span>
+							<span class="shrink-0 text-xs font-medium text-accent-700">
+								{brand ? 'Ganti' : 'Pilih'}
+							</span>
+						</button>
+					</div>
+				{/if}
 
 				<div class="surface p-5">
 					<span class="mb-2 block text-sm font-semibold text-zinc-900">Rentang Harga</span>
@@ -238,3 +253,10 @@
 		</div>
 	</div>
 </div>
+
+<BrandPicker
+	brands={data.brands}
+	selected={brand}
+	bind:open={brandPickerOpen}
+	onchoose={selectBrand}
+/>
