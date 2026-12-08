@@ -275,6 +275,15 @@
 						>{formatPrice(order.total_amount)}</span
 					>
 				</div>
+				{#if order.payment_status === 'paid' && order.status !== 'cancelled'}
+					<Button
+						href={resolve('/orders/[id]/invoice', { id: String(order.id) })}
+						variant="outline"
+						class="mt-3"
+					>
+						Cetak Invoice
+					</Button>
+				{/if}
 			</div>
 
 			<OrderReturns {order} onFiled={loadOrder} />

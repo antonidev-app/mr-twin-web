@@ -1,8 +1,10 @@
 <script lang="ts">
+	import { onDestroy } from 'svelte';
 	import { ApiError } from '$lib/api/client';
 	import { fileReturn } from '$lib/api/orders';
 	import type { Order } from '$lib/api/types';
 	import Button from '$lib/components/Button.svelte';
+	import ImageDropzone from '$lib/components/ImageDropzone.svelte';
 	import { formatPrice } from '$lib/format';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
@@ -20,26 +22,53 @@
 		rejected: 'Ditolak',
 		received: 'Barang sudah kami terima'
 	};
+	// Mirrors the backend rule in Customer\OrderReturnController.
 	const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
+	const MAX_PHOTOS = 3;
+	const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 	let open = $state(false);
 	let submitting = $state(false);
 	let reason = $state('damaged');
 	let description = $state('');
 	let quantities = $state<Record<number, number>>({});
-	let photos = $state<FileList | null>(null);
+	let photos = $state<{ file: File; preview: string }[]>([]);
 
 	let returnableItems = $derived(order.items.filter((item) => (item.returnable_quantity ?? 0) > 0));
 	let selected = $derived(returnableItems.filter((item) => quantities[item.id] > 0));
 
+	function addPhotos(files: File[]) {
+		for (const file of files) {
+			if (!PHOTO_TYPES.includes(file.type)) {
+				toast.show(`${file.name}: gunakan JPG, PNG, atau WebP.`, 'error');
+			} else if (file.size > MAX_PHOTO_BYTES) {
+				toast.show(`${file.name}: ukuran melebihi 2 MB.`, 'error');
+			} else if (photos.length >= MAX_PHOTOS) {
+				toast.show(`Maksimal ${MAX_PHOTOS} foto.`, 'error');
+				break;
+			} else {
+				photos.push({ file, preview: URL.createObjectURL(file) });
+			}
+		}
+	}
+
+	function removePhoto(index: number) {
+		URL.revokeObjectURL(photos[index].preview);
+		photos.splice(index, 1);
+	}
+
+	function clearPhotos() {
+		photos.forEach((photo) => URL.revokeObjectURL(photo.preview));
+		photos = [];
+	}
+
+	onDestroy(clearPhotos);
+
 	async function submit(e: SubmitEvent) {
 		e.preventDefault();
-		const files = Array.from(photos ?? []);
 
 		if (selected.length === 0) return toast.show('Isi jumlah barang yang diretur.', 'error');
-		if (files.length < 1 || files.length > 3) return toast.show('Lampirkan 1–3 foto.', 'error');
-		if (files.some((file) => file.size > MAX_PHOTO_BYTES))
-			return toast.show('Ukuran tiap foto maksimal 2 MB.', 'error');
+		if (photos.length === 0) return toast.show('Lampirkan 1–3 foto.', 'error');
 
 		const form = new FormData();
 		form.set('reason', reason);
@@ -48,7 +77,7 @@
 			form.set(`items[${i}][order_item_id]`, String(item.id));
 			form.set(`items[${i}][quantity]`, String(quantities[item.id]));
 		});
-		files.forEach((file) => form.append('photos[]', file));
+		photos.forEach((photo) => form.append('photos[]', photo.file));
 
 		submitting = true;
 		try {
@@ -56,7 +85,7 @@
 			open = false;
 			description = '';
 			quantities = {};
-			photos = null;
+			clearPhotos();
 			toast.show('Pengajuan retur terkirim.');
 			await onFiled();
 		} catch (err) {
@@ -127,17 +156,38 @@
 						<textarea bind:value={description} maxlength="1000" rows="3" class="field mt-1"
 						></textarea>
 					</label>
-					<label class="block text-sm text-zinc-700">
-						Foto barang (1–3 foto, maks. 2 MB per foto)
-						<input
-							type="file"
-							accept="image/jpeg,image/png,image/webp"
-							multiple
-							required
-							bind:files={photos}
-							class="mt-1 block w-full text-sm"
-						/>
-					</label>
+					<div class="space-y-2 text-sm text-zinc-700">
+						<p>Foto barang</p>
+						{#if photos.length}
+							<ul class="flex flex-wrap gap-3">
+								{#each photos as photo, i (photo.preview)}
+									<li class="relative h-28 w-28 overflow-hidden rounded-lg bg-zinc-100">
+										<img
+											src={photo.preview}
+											alt={photo.file.name}
+											class="h-full w-full object-cover"
+										/>
+										<button
+											type="button"
+											onclick={() => removePhoto(i)}
+											aria-label="Hapus foto {i + 1}"
+											class="absolute top-1.5 right-1.5 flex h-8 w-8 items-center justify-center rounded-lg bg-white/90 text-zinc-500 shadow-resting transition hover:bg-red-50 hover:text-red-600"
+										>
+											✕
+										</button>
+									</li>
+								{/each}
+							</ul>
+						{/if}
+						{#if photos.length < MAX_PHOTOS}
+							<ImageDropzone
+								onfiles={addPhotos}
+								large={photos.length === 0}
+								accept={PHOTO_TYPES.join(',')}
+								hint="JPG, PNG, WebP · 1–3 foto · maks. 2 MB per foto"
+							/>
+						{/if}
+					</div>
 					<div class="flex gap-3">
 						<Button type="submit" disabled={submitting}>
 							{submitting ? 'Mengirim...' : 'Kirim Pengajuan'}

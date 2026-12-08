@@ -5,10 +5,13 @@
 	import ProductCard from '$lib/components/ProductCard.svelte';
 	import PromoBannerCarousel from '$lib/components/PromoBannerCarousel.svelte';
 	import Button from '$lib/components/Button.svelte';
+	import { branchPicker } from '$lib/branch.svelte';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+
+	let branch = $derived(data.branches.find((b) => b.id === data.branchId));
 
 	let q = $state('');
 	let displayCategory = $state('');
@@ -125,6 +128,26 @@
 						class="field"
 					/>
 				</div>
+
+				{#if data.branches.length}
+					<div class="surface p-5">
+						<span class="mb-2 block text-sm font-semibold text-zinc-900">Cabang</span>
+						<!-- Applies at once: it is a preference, not part of the search. -->
+						<button
+							type="button"
+							onclick={() => (branchPicker.open = true)}
+							aria-label="Pilih cabang"
+							class="field flex items-center justify-between gap-2 text-left"
+						>
+							<span class="truncate {branch ? 'text-zinc-900' : 'text-zinc-500'}">
+								{branch?.name ?? 'Semua cabang'}
+							</span>
+							<span class="shrink-0 text-xs font-medium text-accent-700">
+								{branch ? 'Ganti' : 'Pilih'}
+							</span>
+						</button>
+					</div>
+				{/if}
 
 				<div class="surface p-5">
 					<label class="mb-2 block text-sm font-semibold text-zinc-900" for="brand">Brand</label>
