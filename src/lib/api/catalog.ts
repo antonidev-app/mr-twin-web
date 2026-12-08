@@ -1,5 +1,5 @@
 import { apiFetch } from './client';
-import type { Banner, Branch, Paginated, Product } from './types';
+import type { Banner, Branch, Brand, Paginated, Product } from './types';
 
 export type ProductFilters = {
 	display_category?: string;
@@ -59,4 +59,8 @@ export function listCategories(fetchFn?: typeof fetch) {
 
 export function listBanners(fetchFn?: typeof fetch) {
 	return apiFetch<{ data: Banner[] }>('/api/catalog/banners', { fetch: fetchFn });
+}
+
+export function listBrands(fetchFn?: typeof fetch) {
+	return apiFetch<{ data: Brand[] }>('/api/catalog/brands', { fetch: fetchFn });
 }
