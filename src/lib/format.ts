@@ -38,3 +38,10 @@ export function formatCountdown(totalSeconds: number): string {
 
 	return hours > 0 ? `${hours}:${pad(minutes)}:${pad(seconds)}` : `${pad(minutes)}:${pad(seconds)}`;
 }
+
+/** A pickup order's `shipped` means it waits at the branch. */
+export function orderStatusLabel(order: { status: string; fulfillment_method: string }): string {
+	return order.status === 'shipped' && order.fulfillment_method === 'pickup'
+		? 'siap diambil'
+		: order.status;
+}

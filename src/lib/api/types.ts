@@ -83,9 +83,14 @@ export type Order = {
 	total_amount: number;
 	shipping_name: string;
 	shipping_phone: string;
-	shipping_address: string;
+	/** Null for pickup orders. */
+	shipping_address: string | null;
+	fulfillment_method: 'delivery' | 'pickup';
+	/** Set once paid and until the order is handed over. */
+	pickup_code: string | null;
 	/** Null for orders placed before branches existed. */
 	branch_name: string | null;
+	branch?: Pick<Branch, 'name' | 'address' | 'city' | 'phone'> | null;
 	shipping_zone_name: string | null;
 	shipping_cost: number;
 	courier: string | null;

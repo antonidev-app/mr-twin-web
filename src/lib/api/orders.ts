@@ -14,7 +14,8 @@ export function checkout(
 		items: { product_id: number; quantity: number }[];
 		shipping_name: string;
 		shipping_phone: string;
-		shipping_address: string;
+		shipping_address: string | null;
+		fulfillment_method: 'delivery' | 'pickup';
 		shipping_zone_id: number | null;
 		branch_id: number | null;
 	},

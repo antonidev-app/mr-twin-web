@@ -6,7 +6,13 @@
 	import { ApiError } from '$lib/api/client';
 	import { cancelOrder, completeOrder, getOrder, payOrder } from '$lib/api/orders';
 	import type { Order } from '$lib/api/types';
-	import { formatCountdown, formatPrice, orderStatusClass, paymentStatusClass } from '$lib/format';
+	import {
+		formatCountdown,
+		formatPrice,
+		orderStatusClass,
+		orderStatusLabel,
+		paymentStatusClass
+	} from '$lib/format';
 	import { loadMidtransSnap } from '$lib/payment/midtrans';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
@@ -159,7 +165,7 @@
 							order.status
 						)}"
 					>
-						{order.status}
+						{orderStatusLabel(order)}
 					</span>
 					<span
 						class="rounded-lg px-3 py-1 text-xs font-medium capitalize {paymentStatusClass(
@@ -213,7 +219,21 @@
 				</div>
 			{/if}
 
-			{#if order.shipped_at}
+			{#if order.pickup_code}
+				<div class="mb-5 rounded-lg bg-accent-100 p-5 text-sm text-zinc-700">
+					<p>
+						{order.status === 'shipped'
+							? `Pesanan sudah siap diambil di ${order.branch_name}.`
+							: `Pesanan sedang disiapkan di ${order.branch_name}. Kami kabari lewat email saat siap.`}
+					</p>
+					<p class="mt-3 text-xs text-zinc-500">Kode pengambilan, tunjukkan ke kasir</p>
+					<p class="font-mono text-3xl font-semibold tracking-widest text-zinc-900">
+						{order.pickup_code}
+					</p>
+				</div>
+			{/if}
+
+			{#if order.shipped_at && order.fulfillment_method === 'delivery'}
 				<div class="mb-5 rounded-lg bg-zinc-50 p-5 text-sm text-zinc-600">
 					<p>
 						Dikirim {new Date(order.shipped_at).toLocaleString('id-ID')} via
@@ -260,11 +280,23 @@
 			<OrderReturns {order} onFiled={loadOrder} />
 
 			<div class="border-t border-zinc-100 pt-5">
-				<h2 class="mb-2 text-sm font-semibold text-zinc-700">Pengiriman</h2>
+				<h2 class="mb-2 text-sm font-semibold text-zinc-700">
+					{order.fulfillment_method === 'pickup' ? 'Pengambilan' : 'Pengiriman'}
+				</h2>
 				<p class="text-sm text-zinc-600">{order.shipping_name}</p>
 				<p class="text-sm text-zinc-600">{order.shipping_phone}</p>
 				<p class="text-sm text-zinc-600">{order.shipping_address}</p>
-				{#if order.branch_name}
+				{#if order.fulfillment_method === 'pickup'}
+					<p class="mt-2 text-sm text-zinc-500">
+						Ambil di {order.branch_name}
+						{#if order.branch?.address}
+							<span class="block">{order.branch.address}</span>
+						{/if}
+						{#if order.branch?.phone}
+							<span class="block">{order.branch.phone}</span>
+						{/if}
+					</p>
+				{:else if order.branch_name}
 					<p class="mt-2 text-sm text-zinc-500">Dikirim dari {order.branch_name}</p>
 				{/if}
 			</div>

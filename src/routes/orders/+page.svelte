@@ -4,7 +4,7 @@
 	import { onMount } from 'svelte';
 	import { listOrders } from '$lib/api/orders';
 	import type { Order } from '$lib/api/types';
-	import { formatPrice, orderStatusClass } from '$lib/format';
+	import { formatPrice, orderStatusClass, orderStatusLabel } from '$lib/format';
 	import { auth } from '$lib/stores/auth.svelte';
 	import Button from '$lib/components/Button.svelte';
 
@@ -62,7 +62,7 @@
 								order.status
 							)}"
 						>
-							{order.status}
+							{orderStatusLabel(order)}
 						</span>
 					</div>
 				</a>
