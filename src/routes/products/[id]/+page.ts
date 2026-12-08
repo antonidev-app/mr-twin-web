@@ -4,9 +4,11 @@ import { getProduct } from '$lib/api/catalog';
 import { auth } from '$lib/stores/auth.svelte';
 import type { PageLoad } from './$types';
 
-export const load: PageLoad = async ({ params, fetch }) => {
+export const load: PageLoad = async ({ params, fetch, parent }) => {
+	const { branchId } = await parent();
+
 	try {
-		const { data: product } = await getProduct(params.id, fetch, auth.token);
+		const { data: product } = await getProduct(params.id, fetch, auth.token, branchId);
 		return { product };
 	} catch (err) {
 		if (err instanceof ApiError && err.status === 404) {

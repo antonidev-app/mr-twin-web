@@ -1,17 +1,48 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { createAddress, listAddresses } from '$lib/api/account';
 	import { ApiError } from '$lib/api/client';
 	import { checkout, listShippingZones } from '$lib/api/orders';
 	import type { Address, ShippingZone } from '$lib/api/types';
 	import ProductImage from '$lib/components/ProductImage.svelte';
 	import Button from '$lib/components/Button.svelte';
+	import { branchPicker, stockAtBranch } from '$lib/branch.svelte';
 	import { loadMidtransSnap } from '$lib/payment/midtrans';
 	import { formatPrice } from '$lib/format';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { cart } from '$lib/stores/cart.svelte';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+
+	let branch = $derived(data.branches.find((b) => b.id === data.branchId));
+	let method = $state<'delivery' | 'pickup'>('delivery');
+	// Pickup needs a branch to pick up from.
+	let pickup = $derived(method === 'pickup' && data.branches.length > 0);
+	let needsBranch = $derived(data.branches.length > 0 && !branch);
+	let stocks = $state<Record<number, number>>({});
+	let shortItems = $derived(
+		cart.items.filter((item) => item.quantity > (stocks[item.productId] ?? Infinity))
+	);
+
+	$effect(() => {
+		const branchId = data.branchId;
+		stocks = {};
+		errorMessage = '';
+		if (!branchId) return;
+
+		let stale = false;
+		stockAtBranch(
+			untrack(() => cart.items.map((item) => item.productId)),
+			branchId,
+			auth.token
+		).then((result) => {
+			if (!stale) stocks = result;
+		});
+		return () => (stale = true);
+	});
 
 	let shippingName = $state('');
 	let shippingPhone = $state('');
@@ -23,7 +54,7 @@
 	// null until loaded: ordering before then would skip the shipping choice.
 	let zones = $state<ShippingZone[] | null>(null);
 	let zoneId = $state<number | null>(null);
-	let shippingCost = $derived(zones?.find((zone) => zone.id === zoneId)?.rate ?? 0);
+	let shippingCost = $derived(pickup ? 0 : (zones?.find((zone) => zone.id === zoneId)?.rate ?? 0));
 	let errorMessage = $state('');
 
 	onMount(() => {
@@ -80,14 +111,16 @@
 					})),
 					shipping_name: shippingName,
 					shipping_phone: shippingPhone,
-					shipping_address: shippingAddress,
-					shipping_zone_id: zoneId
+					shipping_address: pickup ? null : shippingAddress,
+					shipping_zone_id: pickup ? null : zoneId,
+					fulfillment_method: pickup ? 'pickup' : 'delivery',
+					branch_id: data.branchId
 				},
 				auth.token!
 			);
 			cart.clear();
 
-			if (saveAddress && addressId === null) {
+			if (!pickup && saveAddress && addressId === null) {
 				// The order is placed; failing to remember the address must not undo that.
 				await createAddress(
 					{
@@ -143,8 +176,55 @@
 
 	<div class="flex flex-col gap-4 md:flex-row md:items-start">
 		<form id="checkout-form" onsubmit={submit} class="order-2 flex-1 space-y-4 md:order-1">
+			{#if data.branches.length}
+				<div class="surface p-6">
+					<fieldset class="mb-4 flex gap-3">
+						<legend class="mb-2 text-sm font-semibold text-zinc-900">Cara Terima Barang</legend>
+						{#each [['delivery', 'Diantar'], ['pickup', 'Ambil di toko']] as [value, label] (value)}
+							<label
+								class="flex cursor-pointer items-center gap-2 rounded-lg border px-4 py-2 text-sm {method ===
+								value
+									? 'border-accent-600 bg-accent-100 text-accent-700'
+									: 'border-zinc-200 text-zinc-600'}"
+							>
+								<input type="radio" name="method" {value} bind:group={method} />
+								{label}
+							</label>
+						{/each}
+					</fieldset>
+					<div class="flex items-start justify-between gap-3">
+						<div>
+							<h2 class="mb-1 text-sm font-semibold text-zinc-900">
+								{pickup ? 'Diambil di Cabang' : 'Dikirim dari Cabang'}
+							</h2>
+							<p class="text-sm text-zinc-600">{branch?.name ?? 'Belum dipilih'}</p>
+							{#if branch}
+								<p class="text-xs text-zinc-500">
+									{[branch.address, branch.city].filter(Boolean).join(', ')}
+								</p>
+							{/if}
+						</div>
+						<button
+							type="button"
+							onclick={() => (branchPicker.open = true)}
+							class="text-sm font-medium text-accent-700 hover:underline"
+						>
+							{branch ? 'Ganti' : 'Pilih cabang'}
+						</button>
+					</div>
+					{#each shortItems as item (item.productId)}
+						<p class="mt-2 text-sm text-red-600">
+							{item.name}: stok di cabang ini {stocks[item.productId]}.
+							<a href={resolve('/cart')} class="font-medium underline">Ubah keranjang</a>
+						</p>
+					{/each}
+				</div>
+			{/if}
+
 			<div class="surface p-6">
-				<h2 class="mb-4 text-sm font-semibold text-zinc-900">Informasi Pengiriman</h2>
+				<h2 class="mb-4 text-sm font-semibold text-zinc-900">
+					{pickup ? 'Data Pengambil' : 'Informasi Pengiriman'}
+				</h2>
 
 				{#if errorMessage}
 					<div class="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-600">
@@ -153,7 +233,7 @@
 				{/if}
 
 				<div class="space-y-4">
-					{#if addresses.length}
+					{#if addresses.length && !pickup}
 						<label class="block text-sm font-medium text-zinc-700">
 							Alamat tersimpan
 							<select
@@ -170,7 +250,7 @@
 					{/if}
 					<div>
 						<label for="shipping_name" class="mb-1.5 block text-sm font-medium text-zinc-700"
-							>Nama Penerima</label
+							>{pickup ? 'Nama Pengambil' : 'Nama Penerima'}</label
 						>
 						<input
 							id="shipping_name"
@@ -192,18 +272,20 @@
 							class="field"
 						/>
 					</div>
-					<div>
-						<label for="shipping_address" class="mb-1.5 block text-sm font-medium text-zinc-700">
-							Alamat Pengiriman
-						</label>
-						<textarea
-							id="shipping_address"
-							required
-							rows="3"
-							bind:value={shippingAddress}
-							class="field"></textarea>
-					</div>
-					{#if zones?.length}
+					{#if !pickup}
+						<div>
+							<label for="shipping_address" class="mb-1.5 block text-sm font-medium text-zinc-700">
+								Alamat Pengiriman
+							</label>
+							<textarea
+								id="shipping_address"
+								required
+								rows="3"
+								bind:value={shippingAddress}
+								class="field"></textarea>
+						</div>
+					{/if}
+					{#if zones?.length && !pickup}
 						<div>
 							<label for="shipping_zone" class="mb-1.5 block text-sm font-medium text-zinc-700">
 								Zona Pengiriman
@@ -216,7 +298,7 @@
 							</select>
 						</div>
 					{/if}
-					{#if addressId === null}
+					{#if addressId === null && !pickup}
 						<label class="flex items-center gap-2 text-sm text-zinc-700">
 							<input type="checkbox" bind:checked={saveAddress} />
 							Simpan alamat ini
@@ -225,7 +307,11 @@
 				</div>
 			</div>
 
-			<Button type="submit" disabled={submitting || zones === null} class="w-full md:hidden">
+			<Button
+				type="submit"
+				disabled={submitting || zones === null || needsBranch || shortItems.length > 0}
+				class="w-full md:hidden"
+			>
 				{submitting ? 'Memproses...' : 'Buat Pesanan'}
 			</Button>
 		</form>
@@ -254,7 +340,7 @@
 					</div>
 				{/each}
 			</div>
-			{#if zones?.length}
+			{#if zones?.length && !pickup}
 				<div class="mt-4 flex justify-between text-sm text-zinc-600">
 					<span>Ongkos kirim</span>
 					<span class="font-mono tabular-nums">
@@ -273,7 +359,7 @@
 			<Button
 				type="submit"
 				form="checkout-form"
-				disabled={submitting || zones === null}
+				disabled={submitting || zones === null || needsBranch || shortItems.length > 0}
 				class="mt-4 hidden w-full md:flex"
 			>
 				{submitting ? 'Memproses...' : 'Buat Pesanan'}
