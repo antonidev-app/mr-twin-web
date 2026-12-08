@@ -1,5 +1,5 @@
 import { apiFetch } from './client';
-import type { Banner, Paginated, Product } from './types';
+import type { Banner, Branch, Paginated, Product } from './types';
 
 export type ProductFilters = {
 	display_category?: string;
@@ -8,6 +8,7 @@ export type ProductFilters = {
 	max_price?: string | number;
 	q?: string;
 	page?: string | number;
+	branch_id?: number;
 };
 
 export function listProducts(
@@ -22,19 +23,34 @@ export function listProducts(
 	});
 }
 
-export function getProduct(id: number | string, fetchFn?: typeof fetch, token?: string | null) {
-	return apiFetch<{ data: Product }>(`/api/catalog/products/${id}`, { token, fetch: fetchFn });
+export function getProduct(
+	id: number | string,
+	fetchFn?: typeof fetch,
+	token?: string | null,
+	branchId?: number | null
+) {
+	return apiFetch<{ data: Product }>(`/api/catalog/products/${id}`, {
+		params: { branch_id: branchId ?? undefined },
+		token,
+		fetch: fetchFn
+	});
 }
 
 export function getRelatedProducts(
 	id: number | string,
 	fetchFn?: typeof fetch,
-	token?: string | null
+	token?: string | null,
+	branchId?: number | null
 ) {
 	return apiFetch<{ data: Product[] }>(`/api/catalog/products/${id}/related`, {
+		params: { branch_id: branchId ?? undefined },
 		token,
 		fetch: fetchFn
 	});
+}
+
+export function listBranches(fetchFn?: typeof fetch) {
+	return apiFetch<{ data: Branch[] }>('/api/catalog/branches', { fetch: fetchFn });
 }
 
 export function listCategories(fetchFn?: typeof fetch) {

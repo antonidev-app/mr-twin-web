@@ -84,6 +84,8 @@ export type Order = {
 	shipping_name: string;
 	shipping_phone: string;
 	shipping_address: string;
+	/** Null for orders placed before branches existed. */
+	branch_name: string | null;
 	shipping_zone_name: string | null;
 	shipping_cost: number;
 	courier: string | null;
@@ -95,6 +97,16 @@ export type Order = {
 	return_deadline: string | null;
 	/** Only on the order detail. */
 	returns?: OrderReturn[];
+};
+
+export type Branch = {
+	id: number;
+	name: string;
+	address: string | null;
+	city: string | null;
+	phone: string | null;
+	latitude: number | null;
+	longitude: number | null;
 };
 
 export type ShippingZone = {

@@ -6,11 +6,15 @@
 	import ToastStack from '$lib/components/ToastStack.svelte';
 	import Logo from '$lib/components/Logo.svelte';
 	import Button from '$lib/components/Button.svelte';
+	import BranchPicker from '$lib/components/BranchPicker.svelte';
+	import { branchPicker } from '$lib/branch.svelte';
 	import favicon from '$lib/assets/favicon.svg';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { cart } from '$lib/stores/cart.svelte';
 
-	let { children } = $props();
+	let { children, data } = $props();
+
+	let branch = $derived(data.branches.find((b) => b.id === data.branchId));
 
 	let searchQuery = $state('');
 
@@ -53,6 +57,19 @@
 					<Logo class="h-9 w-9" />
 					<span class="text-lg font-semibold tracking-tight text-zinc-900">Mr. Twin</span>
 				</a>
+
+				{#if data.branches.length}
+					<button
+						type="button"
+						onclick={() => (branchPicker.open = true)}
+						class="max-w-48 rounded-lg px-3 py-1.5 text-left transition hover:bg-zinc-100 active:scale-[0.98]"
+					>
+						<span class="block text-[10px] tracking-wide text-zinc-500 uppercase">Belanja di</span>
+						<span class="block truncate text-sm font-medium text-accent-700">
+							{branch?.name ?? 'Pilih cabang'}
+						</span>
+					</button>
+				{/if}
 
 				<form
 					onsubmit={handleSearch}
@@ -184,4 +201,5 @@
 	</div>
 </div>
 
+<BranchPicker branches={data.branches} branchId={data.branchId} />
 <ToastStack />

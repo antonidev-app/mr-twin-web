@@ -5,6 +5,7 @@
 	import ProductCard from '$lib/components/ProductCard.svelte';
 	import ProductImage from '$lib/components/ProductImage.svelte';
 	import Button from '$lib/components/Button.svelte';
+	import { branchPicker } from '$lib/branch.svelte';
 	import { formatPrice } from '$lib/format';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
@@ -14,6 +15,12 @@
 	let { data }: PageProps = $props();
 
 	let quantity = $state(1);
+	let branch = $derived(data.branches.find((b) => b.id === data.branchId));
+
+	// Another branch may hold fewer units than the quantity already picked.
+	$effect(() => {
+		if (quantity > data.product.stock) quantity = Math.max(1, data.product.stock);
+	});
 
 	let justAdded = $state(false);
 
@@ -27,7 +34,7 @@
 		const productId = data.product.id;
 		relatedLoading = true;
 
-		getRelatedProducts(productId, undefined, auth.token)
+		getRelatedProducts(productId, undefined, auth.token, data.branchId)
 			.then((result) => {
 				related = result.data;
 			})
@@ -108,17 +115,30 @@
 						class="inline-flex items-center gap-1.5 rounded-lg bg-accent-100 px-3 py-1 text-sm font-medium text-accent-700"
 					>
 						<span class="h-1.5 w-1.5 rounded-full bg-accent-500"></span>
-						Stok tersedia · {data.product.stock}
+						{branch ? `Stok di ${branch.name}` : 'Stok tersedia'} · {data.product.stock}
 					</span>
 				{:else}
 					<span
 						class="inline-flex items-center gap-1.5 rounded-lg bg-red-100 px-3 py-1 text-sm font-medium text-red-700"
 					>
 						<span class="h-1.5 w-1.5 rounded-full bg-red-500"></span>
-						Stok habis
+						{branch ? `Stok habis di ${branch.name}` : 'Stok habis'}
 					</span>
 				{/if}
 			</div>
+
+			{#if data.branches.length}
+				<p class="-mt-3 mb-6 text-sm text-zinc-500">
+					{branch ? '' : 'Angka ini gabungan semua cabang. '}
+					<button
+						type="button"
+						onclick={() => (branchPicker.open = true)}
+						class="font-medium text-accent-700 hover:underline"
+					>
+						{branch ? 'Ganti cabang' : 'Pilih cabang'}
+					</button>
+				</p>
+			{/if}
 
 			{#if data.product.description}
 				<p class="mb-8 max-w-[60ch] text-sm leading-relaxed whitespace-pre-line text-zinc-600">

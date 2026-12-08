@@ -1,17 +1,45 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { createAddress, listAddresses } from '$lib/api/account';
 	import { ApiError } from '$lib/api/client';
 	import { checkout, listShippingZones } from '$lib/api/orders';
 	import type { Address, ShippingZone } from '$lib/api/types';
 	import ProductImage from '$lib/components/ProductImage.svelte';
 	import Button from '$lib/components/Button.svelte';
+	import { branchPicker, stockAtBranch } from '$lib/branch.svelte';
 	import { loadMidtransSnap } from '$lib/payment/midtrans';
 	import { formatPrice } from '$lib/format';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { cart } from '$lib/stores/cart.svelte';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+
+	let branch = $derived(data.branches.find((b) => b.id === data.branchId));
+	let needsBranch = $derived(data.branches.length > 0 && !branch);
+	let stocks = $state<Record<number, number>>({});
+	let shortItems = $derived(
+		cart.items.filter((item) => item.quantity > (stocks[item.productId] ?? Infinity))
+	);
+
+	$effect(() => {
+		const branchId = data.branchId;
+		stocks = {};
+		errorMessage = '';
+		if (!branchId) return;
+
+		let stale = false;
+		stockAtBranch(
+			untrack(() => cart.items.map((item) => item.productId)),
+			branchId,
+			auth.token
+		).then((result) => {
+			if (!stale) stocks = result;
+		});
+		return () => (stale = true);
+	});
 
 	let shippingName = $state('');
 	let shippingPhone = $state('');
@@ -81,7 +109,8 @@
 					shipping_name: shippingName,
 					shipping_phone: shippingPhone,
 					shipping_address: shippingAddress,
-					shipping_zone_id: zoneId
+					shipping_zone_id: zoneId,
+					branch_id: data.branchId
 				},
 				auth.token!
 			);
@@ -143,6 +172,35 @@
 
 	<div class="flex flex-col gap-4 md:flex-row md:items-start">
 		<form id="checkout-form" onsubmit={submit} class="order-2 flex-1 space-y-4 md:order-1">
+			{#if data.branches.length}
+				<div class="surface p-6">
+					<div class="flex items-start justify-between gap-3">
+						<div>
+							<h2 class="mb-1 text-sm font-semibold text-zinc-900">Dikirim dari Cabang</h2>
+							<p class="text-sm text-zinc-600">{branch?.name ?? 'Belum dipilih'}</p>
+							{#if branch}
+								<p class="text-xs text-zinc-500">
+									{[branch.address, branch.city].filter(Boolean).join(', ')}
+								</p>
+							{/if}
+						</div>
+						<button
+							type="button"
+							onclick={() => (branchPicker.open = true)}
+							class="text-sm font-medium text-accent-700 hover:underline"
+						>
+							{branch ? 'Ganti' : 'Pilih cabang'}
+						</button>
+					</div>
+					{#each shortItems as item (item.productId)}
+						<p class="mt-2 text-sm text-red-600">
+							{item.name}: stok di cabang ini {stocks[item.productId]}.
+							<a href={resolve('/cart')} class="font-medium underline">Ubah keranjang</a>
+						</p>
+					{/each}
+				</div>
+			{/if}
+
 			<div class="surface p-6">
 				<h2 class="mb-4 text-sm font-semibold text-zinc-900">Informasi Pengiriman</h2>
 
@@ -225,7 +283,11 @@
 				</div>
 			</div>
 
-			<Button type="submit" disabled={submitting || zones === null} class="w-full md:hidden">
+			<Button
+				type="submit"
+				disabled={submitting || zones === null || needsBranch || shortItems.length > 0}
+				class="w-full md:hidden"
+			>
 				{submitting ? 'Memproses...' : 'Buat Pesanan'}
 			</Button>
 		</form>
@@ -273,7 +335,7 @@
 			<Button
 				type="submit"
 				form="checkout-form"
-				disabled={submitting || zones === null}
+				disabled={submitting || zones === null || needsBranch || shortItems.length > 0}
 				class="mt-4 hidden w-full md:flex"
 			>
 				{submitting ? 'Memproses...' : 'Buat Pesanan'}

@@ -16,6 +16,7 @@ export function checkout(
 		shipping_phone: string;
 		shipping_address: string;
 		shipping_zone_id: number | null;
+		branch_id: number | null;
 	},
 	token: string,
 	fetchFn?: typeof fetch

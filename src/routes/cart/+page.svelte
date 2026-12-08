@@ -4,9 +4,34 @@
 	import { slide } from 'svelte/transition';
 	import ProductImage from '$lib/components/ProductImage.svelte';
 	import Button from '$lib/components/Button.svelte';
+	import { branchPicker, stockAtBranch } from '$lib/branch.svelte';
 	import { formatPrice } from '$lib/format';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { cart } from '$lib/stores/cart.svelte';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+
+	let branch = $derived(data.branches.find((b) => b.id === data.branchId));
+	let stocks = $state<Record<number, number>>({});
+	// A string, so changing a quantity doesn't refetch.
+	let productIds = $derived(cart.items.map((item) => item.productId).join(','));
+	let short = $derived(
+		cart.items.some((item) => item.quantity > (stocks[item.productId] ?? Infinity))
+	);
+
+	$effect(() => {
+		const branchId = data.branchId;
+		const ids = productIds ? productIds.split(',').map(Number) : [];
+		stocks = {};
+		if (!branchId) return;
+
+		let stale = false;
+		stockAtBranch(ids, branchId, auth.token).then((result) => {
+			if (!stale) stocks = result;
+		});
+		return () => (stale = true);
+	});
 
 	function proceedToCheckout() {
 		if (!auth.isLoggedIn) {
@@ -68,6 +93,11 @@
 								<p class="font-mono text-sm text-zinc-500 tabular-nums">
 									{formatPrice(item.price)}
 								</p>
+								{#if item.quantity > (stocks[item.productId] ?? Infinity)}
+									<p class="text-xs font-medium text-red-600">
+										Stok di {branch?.name}: {stocks[item.productId]}
+									</p>
+								{/if}
 							</div>
 						</div>
 
@@ -130,7 +160,22 @@
 					<span>Total</span>
 					<span class="font-mono text-accent-700 tabular-nums">{formatPrice(cart.total)}</span>
 				</div>
-				<Button onclick={proceedToCheckout} class="mt-2 w-full">Checkout</Button>
+				{#if data.branches.length}
+					<p class="mb-2 text-sm text-zinc-600">
+						{branch ? `Dari ${branch.name}` : 'Cabang belum dipilih'} ·
+						<button
+							type="button"
+							onclick={() => (branchPicker.open = true)}
+							class="font-medium text-accent-700 hover:underline"
+						>
+							{branch ? 'Ganti' : 'Pilih'}
+						</button>
+					</p>
+				{/if}
+				{#if short}
+					<p class="mb-2 text-sm text-red-600">Kurangi jumlah yang melebihi stok cabang.</p>
+				{/if}
+				<Button onclick={proceedToCheckout} disabled={short} class="mt-2 w-full">Checkout</Button>
 			</div>
 		</div>
 	{/if}

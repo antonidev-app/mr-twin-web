@@ -264,6 +264,9 @@
 				<p class="text-sm text-zinc-600">{order.shipping_name}</p>
 				<p class="text-sm text-zinc-600">{order.shipping_phone}</p>
 				<p class="text-sm text-zinc-600">{order.shipping_address}</p>
+				{#if order.branch_name}
+					<p class="mt-2 text-sm text-zinc-500">Dikirim dari {order.branch_name}</p>
+				{/if}
 			</div>
 		</div>
 	{/if}

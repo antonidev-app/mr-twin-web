@@ -3,7 +3,8 @@ import { listBanners, listCategories, listProducts } from '$lib/api/catalog';
 import { auth } from '$lib/stores/auth.svelte';
 import type { PageLoad } from './$types';
 
-export const load: PageLoad = async ({ url, fetch }) => {
+export const load: PageLoad = async ({ url, fetch, parent }) => {
+	const { branchId } = await parent();
 	const filters = {
 		display_category: url.searchParams.get('display_category') ?? undefined,
 		brand: url.searchParams.get('brand') ?? undefined,
@@ -15,7 +16,7 @@ export const load: PageLoad = async ({ url, fetch }) => {
 
 	try {
 		const [products, categories, banners] = await Promise.all([
-			listProducts(filters, fetch, auth.token),
+			listProducts({ ...filters, branch_id: branchId ?? undefined }, fetch, auth.token),
 			listCategories(fetch),
 			listBanners(fetch)
 		]);
