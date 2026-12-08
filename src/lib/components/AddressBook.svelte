@@ -101,7 +101,7 @@
 	{/each}
 
 	{#if editing}
-		<form onsubmit={submit} class="space-y-3 rounded-lg bg-zinc-50 p-4">
+		<form onsubmit={submit} class="space-y-3">
 			<label class="block text-sm text-zinc-700">
 				Label (mis. Rumah, Kantor)
 				<input required maxlength="50" bind:value={editing.values.label} class="field mt-1" />

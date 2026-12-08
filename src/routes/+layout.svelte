@@ -7,14 +7,11 @@
 	import Logo from '$lib/components/Logo.svelte';
 	import Button from '$lib/components/Button.svelte';
 	import BranchPicker from '$lib/components/BranchPicker.svelte';
-	import { branchPicker } from '$lib/branch.svelte';
 	import favicon from '$lib/assets/favicon.svg';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { cart } from '$lib/stores/cart.svelte';
 
 	let { children, data } = $props();
-
-	let branch = $derived(data.branches.find((b) => b.id === data.branchId));
 
 	let searchQuery = $state('');
 
@@ -45,10 +42,10 @@
 	</div>
 {/if}
 
-<div class="min-h-screen bg-zinc-100">
-	<div class="mx-auto flex min-h-screen max-w-360 flex-col">
+<div class="min-h-screen bg-zinc-100 print:min-h-0 print:bg-white">
+	<div class="mx-auto flex min-h-screen max-w-360 flex-col print:block print:min-h-0">
 		<header
-			class="sticky top-0 z-40 bg-linear-to-b from-zinc-100 via-zinc-100/90 to-transparent px-3 pt-3 pb-2 sm:px-5 sm:pt-5"
+			class="sticky top-0 z-40 bg-linear-to-b from-zinc-100 via-zinc-100/90 to-transparent px-3 pt-3 pb-2 sm:px-5 sm:pt-5 print:hidden"
 		>
 			<div
 				class="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg bg-white px-4 py-3 shadow-resting sm:gap-x-6"
@@ -57,19 +54,6 @@
 					<Logo class="h-9 w-9" />
 					<span class="text-lg font-semibold tracking-tight text-zinc-900">Mr. Twin</span>
 				</a>
-
-				{#if data.branches.length}
-					<button
-						type="button"
-						onclick={() => (branchPicker.open = true)}
-						class="max-w-48 rounded-lg px-3 py-1.5 text-left transition hover:bg-zinc-100 active:scale-[0.98]"
-					>
-						<span class="block text-[10px] tracking-wide text-zinc-500 uppercase">Belanja di</span>
-						<span class="block truncate text-sm font-medium text-accent-700">
-							{branch?.name ?? 'Pilih cabang'}
-						</span>
-					</button>
-				{/if}
 
 				<form
 					onsubmit={handleSearch}
@@ -179,7 +163,7 @@
 			{@render children()}
 		</main>
 
-		<footer class="px-3 pt-4 pb-5 sm:px-5">
+		<footer class="px-3 pt-4 pb-5 sm:px-5 print:hidden">
 			<div
 				class="flex flex-col gap-1 rounded-lg bg-white px-5 py-4 text-xs text-zinc-500 shadow-resting sm:flex-row sm:items-center sm:justify-between"
 			>

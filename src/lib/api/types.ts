@@ -91,6 +91,9 @@ export type Order = {
 	/** Null for orders placed before branches existed. */
 	branch_name: string | null;
 	branch?: Pick<Branch, 'name' | 'address' | 'city' | 'phone'> | null;
+	seller: { name: string; address: string | null };
+	company_name: string | null;
+	tax_id: string | null;
 	shipping_zone_name: string | null;
 	shipping_cost: number;
 	courier: string | null;
