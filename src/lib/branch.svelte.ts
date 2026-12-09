@@ -1,6 +1,7 @@
 import { invalidateAll } from '$app/navigation';
 import { getProduct } from '$lib/api/catalog';
 import type { Branch } from '$lib/api/types';
+import { cart } from '$lib/stores/cart.svelte';
 
 /** A cookie rather than localStorage, so server-rendered pages know the branch too. */
 export const BRANCH_COOKIE = 'mr_twin_branch';
@@ -26,7 +27,10 @@ export function distanceKm(from: { latitude: number; longitude: number }, branch
 	return 12742 * Math.asin(Math.sqrt(a));
 }
 
-/** Sellable stock per product at a branch. Products that fail to load are left out. */
+/**
+ * Sellable stock per product at a branch, also updating the cart to that
+ * branch's prices. Products that fail to load are left out.
+ */
 export async function stockAtBranch(
 	productIds: number[],
 	branchId: number,
@@ -35,6 +39,10 @@ export async function stockAtBranch(
 	const results = await Promise.allSettled(
 		productIds.map((id) => getProduct(id, undefined, token, branchId))
 	);
+
+	for (const result of results) {
+		if (result.status === 'fulfilled') cart.setPrice(result.value.data.id, result.value.data.price);
+	}
 
 	return Object.fromEntries(
 		results.flatMap((result) =>

@@ -9,7 +9,7 @@
 	import Logo from '$lib/components/Logo.svelte';
 	import Button from '$lib/components/Button.svelte';
 
-	let email = $state('');
+	let identifier = $state('');
 	let password = $state('');
 	let submitting = $state(false);
 	let errorMessage = $state('');
@@ -25,7 +25,7 @@
 		submitting = true;
 
 		try {
-			const { customer, token } = await login({ email, password });
+			const { customer, token } = await login({ identifier, password });
 			auth.setSession(token, customer);
 			goto(resolve(safeRedirectTarget(redirectParam)));
 		} catch (err) {
@@ -54,8 +54,16 @@
 
 		<form onsubmit={submit} class="space-y-4">
 			<div>
-				<label for="email" class="mb-1.5 block text-sm font-medium text-zinc-700">Email</label>
-				<input id="email" type="email" required bind:value={email} class="field" />
+				<label for="identifier" class="mb-1.5 block text-sm font-medium text-zinc-700">
+					Nomor HP atau email
+				</label>
+				<input
+					id="identifier"
+					required
+					autocomplete="username"
+					bind:value={identifier}
+					class="field"
+				/>
 			</div>
 			<div>
 				<label for="password" class="mb-1.5 block text-sm font-medium text-zinc-700">Password</label
@@ -73,7 +81,14 @@
 			</a>
 		</p>
 
-		<p class="mt-6 text-center text-sm text-zinc-500">
+		<p class="mt-6 rounded-lg bg-zinc-100 p-3 text-center text-sm text-zinc-600">
+			Sudah pernah belanja di toko, atau lupa password akun nomor HP?
+			<a href={resolve('/activate')} class="font-medium text-accent-700 hover:underline">
+				Aktivasi dengan kode
+			</a>
+		</p>
+
+		<p class="mt-4 text-center text-sm text-zinc-500">
 			Belum punya akun?
 			<a href={resolve(registerHref)} class="font-medium text-accent-700 hover:underline">Daftar</a>
 		</p>

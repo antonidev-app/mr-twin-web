@@ -33,9 +33,18 @@ class CartStore {
 		const existing = this.items.find((i) => i.productId === item.productId);
 		if (existing) {
 			existing.quantity += quantity;
+			existing.price = item.price;
 		} else {
 			this.items.push({ ...item, quantity });
 		}
+		this.#persist();
+	}
+
+	/** Prices depend on the branch and the account, so a stored one can go stale. */
+	setPrice(productId: number, price: number) {
+		const item = this.items.find((i) => i.productId === productId);
+		if (!item || item.price === price) return;
+		item.price = price;
 		this.#persist();
 	}
 

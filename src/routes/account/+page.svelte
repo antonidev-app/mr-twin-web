@@ -28,7 +28,7 @@
 		}
 		try {
 			const { data } = await getProfile(auth.token!);
-			email = data.email;
+			email = data.email ?? data.verified_phone ?? '';
 			profile = {
 				name: data.name,
 				phone: data.phone ?? '',

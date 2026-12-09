@@ -20,12 +20,28 @@ export function register(
 	});
 }
 
-export function login(payload: { email: string; password: string }, fetchFn?: typeof fetch) {
+export function login(payload: { identifier: string; password: string }, fetchFn?: typeof fetch) {
 	return apiFetch<AuthResponse>('/api/auth/login', {
 		method: 'POST',
 		body: payload,
 		fetch: fetchFn
 	});
+}
+
+export function requestActivationCode(identifier: string) {
+	return apiFetch<{ message: string }>('/api/auth/activation/code', {
+		method: 'POST',
+		body: { identifier }
+	});
+}
+
+export function activate(body: {
+	identifier: string;
+	code: string;
+	password: string;
+	password_confirmation: string;
+}) {
+	return apiFetch<AuthResponse>('/api/auth/activation', { method: 'POST', body });
 }
 
 export function logout(token: string, fetchFn?: typeof fetch) {
