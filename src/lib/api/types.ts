@@ -42,7 +42,9 @@ export type Paginated<T> = {
 export type Customer = {
 	id: number;
 	name: string;
-	email: string;
+	/** null for accounts activated by WhatsApp. */
+	email: string | null;
+	verified_phone?: string | null;
 	phone: string | null;
 	company_name: string | null;
 	tax_id: string | null;
